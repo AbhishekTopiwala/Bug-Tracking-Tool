@@ -36,7 +36,8 @@ export async function generateBugFromNote(note, imageBase64 = null, imageMimeTyp
     console.log("Note:", note);
     console.log("Organization ID:", orgId);
 
-    if (import.meta.env.MODE === 'development') {
+    const useEmulator = import.meta.env.VITE_USE_FIREBASE_EMULATOR === 'true';
+    if (useEmulator) {
       const fn = httpsCallable(functions, 'generateBugFromNote');
       const result = await fn({ note, imageBase64, imageMimeType, organizationId: orgId });
       return result.data;
@@ -57,7 +58,8 @@ export async function generateBugFromNote(note, imageBase64 = null, imageMimeTyp
 export async function generateTestCases(featureDescription, imageBase64 = null, imageMimeType = null) {
   try {
     const orgId = getCurrentOrgId();
-    if (import.meta.env.MODE === 'development') {
+    const useEmulator = import.meta.env.VITE_USE_FIREBASE_EMULATOR === 'true';
+    if (useEmulator) {
       const fn = httpsCallable(functions, 'generateTestCases');
       const result = await fn({ featureDescription, imageBase64, imageMimeType, organizationId: orgId });
       return result.data;
@@ -80,7 +82,8 @@ export async function suggestSimilarBugs(title, existingBugs) {
 
   try {
     const orgId = getCurrentOrgId();
-    if (import.meta.env.MODE === 'development') {
+    const useEmulator = import.meta.env.VITE_USE_FIREBASE_EMULATOR === 'true';
+    if (useEmulator) {
       const fn = httpsCallable(functions, 'suggestSimilarBugs');
       const result = await fn({ title, existingBugs, organizationId: orgId });
       return result.data;
