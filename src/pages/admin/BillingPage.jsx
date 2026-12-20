@@ -123,7 +123,7 @@ const BillingPage = () => {
   };
 
   const getAvailableUpgradePlans = () => {
-    const activePlans = Object.values(PLANS).filter(p => p.active);
+    const activePlans = Object.values(PLANS).filter(p => p?.active);
     return activePlans.filter(p => p.id !== 'free' && p.id !== currentPlan.id);
   };
 

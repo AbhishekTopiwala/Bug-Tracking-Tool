@@ -227,19 +227,35 @@ export const PLANS = {
   },
 };
 
-// Map plan aliases
-PLANS.starter = PLANS.free;
-PLANS['starter-plan'] = PLANS.free;
-PLANS['starter_plan'] = PLANS.free;
-PLANS['1rs'] = PLANS.free;
-PLANS['1-rs'] = PLANS.free;
-PLANS['1_rs'] = PLANS.free;
-PLANS['free-plan'] = PLANS.free;
-PLANS['free_plan'] = PLANS.free;
-PLANS['pro-plan'] = PLANS.pro;
-PLANS['pro_plan'] = PLANS.pro;
-PLANS['business-plan'] = PLANS.business;
-PLANS['business_plan'] = PLANS.business;
+// Map plan aliases as non-enumerable properties so Object.values(PLANS) only returns canonical plans
+function setPlanAlias(alias, target) {
+  if (!target) return;
+  Object.defineProperty(PLANS, alias, {
+    value: target,
+    enumerable: false,
+    configurable: true,
+    writable: true,
+  });
+}
+
+setPlanAlias('starter', PLANS.free);
+setPlanAlias('starter-plan', PLANS.free);
+setPlanAlias('starter_plan', PLANS.free);
+setPlanAlias('1rs', PLANS.free);
+setPlanAlias('1-rs', PLANS.free);
+setPlanAlias('1_rs', PLANS.free);
+setPlanAlias('free-plan', PLANS.free);
+setPlanAlias('free_plan', PLANS.free);
+setPlanAlias('team-plan', PLANS.team);
+setPlanAlias('team_plan', PLANS.team);
+setPlanAlias('growth-plan', PLANS.growth);
+setPlanAlias('growth_plan', PLANS.growth);
+setPlanAlias('pro', PLANS.pro || PLANS.team);
+setPlanAlias('pro-plan', PLANS.pro || PLANS.team);
+setPlanAlias('pro_plan', PLANS.pro || PLANS.team);
+setPlanAlias('business', PLANS.business || PLANS.growth);
+setPlanAlias('business-plan', PLANS.business || PLANS.growth);
+setPlanAlias('business_plan', PLANS.business || PLANS.growth);
 
 export function getPlanById(planId) {
   if (!planId) return null;

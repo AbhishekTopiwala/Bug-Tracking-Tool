@@ -897,7 +897,7 @@ export default function LandingPage() {
           </div>
 
           <div className="pricing-grid">
-            {Object.values(PLANS).filter(plan => plan.active).map((plan) => (
+            {Object.values(PLANS).filter(plan => plan?.active).map((plan) => (
               <div key={plan.id} className={`pricing-card ${plan.popular ? 'popular' : ''}`}>
                 {plan.popular && (
                   <div className="pricing-popular-badge">⭐ Most Popular</div>
