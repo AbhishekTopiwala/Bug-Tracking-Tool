@@ -103,7 +103,7 @@ export default function AIGeneratorPage() {
       <Topbar title="AI Bug Generator" subtitle="Turn your quick QA notes into structured, professional bug reports instantly" />
       <div className="page-container">
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, alignItems: 'start' }}>
+        <div className="grid-2" style={{ alignItems: 'start' }}>
           {/* Input Panel */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
             <div className="ai-panel">
@@ -371,7 +371,7 @@ export default function AIGeneratorPage() {
                 )}
 
                 {/* Expected vs Actual */}
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+                <div className="grid-2" style={{ gap: 16 }}>
                   <div style={{ background: 'rgba(34,197,94,0.05)', border: '1px solid rgba(34,197,94,0.15)', borderRadius: 'var(--radius-sm)', padding: 14 }}>
                     <p style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--success)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 6 }}>
                       ✓ Expected

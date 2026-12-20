@@ -132,7 +132,7 @@ export default function SettingsPage() {
       <div className="page-container">
 
 
-        <div style={{ display: 'grid', gridTemplateColumns: '220px 1fr', gap: 24, alignItems: 'start' }}>
+        <div className="grid-sidebar-main">
           {/* Sidebar Nav */}
           <div className="card" style={{ padding: 12 }}>
             {[

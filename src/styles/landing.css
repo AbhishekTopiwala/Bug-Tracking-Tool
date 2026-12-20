@@ -3,13 +3,14 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 
 .landing-page {
+  position: relative;
   font-family: 'Inter', sans-serif;
   background: var(--bg-primary);
   color: var(--text-primary);
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* ── Gradient Background Accents ── */
@@ -664,16 +665,20 @@
   border: none;
   padding: 0;
   box-shadow: none;
+  min-width: 0;
+  max-width: 100%;
   min-height: 420px;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  overflow: visible;
+  overflow-x: hidden;
 }
 
 /* ── High-Fidelity Walkthrough Dashboard Replicas (Real Portal Alignment) ── */
 .workspace-mockup-container {
   width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
   perspective: 1000px;
   transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }

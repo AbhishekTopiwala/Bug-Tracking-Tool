@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { 
   Bug, AlertCircle, ChevronDown, ChevronUp, ArrowLeft,
   LayoutGrid, List, SlidersHorizontal, User, Tag, Search, 
-  Minimize2, Maximize2, Square, CheckSquare, Settings
+  Minimize2, Maximize2, Square, CheckSquare, Settings, Plus
 } from 'lucide-react';
 import BugCard from '../components/BugCard';
 import Topbar from '../components/Topbar';
@@ -19,6 +19,15 @@ import { getValidStatusTransitions } from '../utils/statusRules';
 const STATUSES = ['All', 'Open', 'In Progress', 'Done', 'Resolved', 'Reopen', 'Reproduced'];
 const PRIORITIES = ['All', 'Critical', 'High', 'Medium', 'Low'];
 const SWIMLANE_PRIORITIES = ['Critical', 'High', 'Medium', 'Low'];
+
+const STATUS_DOT_COLORS = {
+  Open: '#5b6cff',
+  'In Progress': '#f59e0b',
+  Done: '#10b981',
+  Resolved: '#3b82f6',
+  Reopen: '#ef4444',
+  Reproduced: '#8b5cf6',
+};
 
 function FilterDropdown({ icon: Icon, label, value, options, onChange }) {
   const [open, setOpen] = useState(false);
@@ -374,6 +383,17 @@ export default function BugsListPage() {
 
   const isActualAdmin = ['Admin', 'org_admin', 'super_admin', 'Superadmin', 'Manager'].includes(userProfile?.role);
 
+  const handleQuickAdd = (status, priority = null) => {
+    const basePath = isActualAdmin ? '/admin' : userProfile?.role === 'Developer' ? '/dev' : '/qa';
+    navigate(`${basePath}/bugs/new`, {
+      state: {
+        defaultStatus: status,
+        defaultPriority: priority || undefined,
+        projectName: projectFilter || undefined,
+      },
+    });
+  };
+
   return (
     <>
       {isAdmin ? (
@@ -715,25 +735,23 @@ export default function BugsListPage() {
                             return (
                               <div
                                 key={status}
-                                style={{
-                                  width: 40, minWidth: 40, maxWidth: 40,
-                                  background: 'var(--bg-card)', border: '1px solid var(--border)',
-                                  borderRadius: 12, padding: '12px 4px', display: 'flex',
-                                  flexDirection: 'column', alignItems: 'center', gap: 12,
-                                  boxSizing: 'border-box'
-                                }}
+                                className="kanban-column-collapsed"
+                                style={{ height: 320, background: 'var(--bg-card)' }}
+                                onClick={() => setCollapsedColumns(prev => ({ ...prev, [status]: false }))}
+                                title={`Expand ${status}`}
                               >
                                 <button
+                                  type="button"
                                   onClick={(e) => { e.stopPropagation(); setCollapsedColumns(prev => ({ ...prev, [status]: false })); }}
                                   title={`Expand ${status}`}
-                                  style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: 0 }}
+                                  className="kanban-column-action-btn"
                                 >
-                                  <Maximize2 size={10} />
+                                  <Maximize2 size={11} />
                                 </button>
                                 <div style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)', fontWeight: 700, fontSize: '0.72rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>
                                   {status}
                                 </div>
-                                <span className="kanban-column-count" style={{ padding: '2px 6px', fontSize: '0.6rem' }}>{columnBugs.length}</span>
+                                <span className="kanban-column-count" style={{ padding: '1px 6px', fontSize: '0.62rem' }}>{columnBugs.length}</span>
                               </div>
                             );
                           }
@@ -742,23 +760,35 @@ export default function BugsListPage() {
                           return (
                             <div
                               key={status}
-                              className="kanban-column"
-                              style={{
-                                minWidth: 180, background: 'var(--bg-card)', borderRadius: 12, padding: 8, height: 320
-                              }}
+                              className="kanban-column kanban-column-swimlane"
                             >
-                              <div className="kanban-column-header" style={{ padding: '0 2px 8px 2px', marginBottom: 4 }}>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                                  <h5 style={{ fontSize: '0.82rem', fontWeight: 700, margin: 0, color: 'var(--text-secondary)' }}>{status}</h5>
-                                  <span className="kanban-column-count" style={{ padding: '1px 6px', fontSize: '0.62rem' }}>{columnBugs.length}</span>
+                              <div className="kanban-column-header" style={{ padding: '2px 2px 8px 2px' }}>
+                                <div className="kanban-column-header-left">
+                                  <span
+                                    className="kanban-status-dot"
+                                    style={{ backgroundColor: STATUS_DOT_COLORS[status] || 'var(--accent)' }}
+                                  />
+                                  <h5 className="kanban-column-title" style={{ fontSize: '0.8rem' }}>{status}</h5>
+                                  <span className="kanban-column-count" style={{ padding: '0 6px', fontSize: '0.64rem' }}>{columnBugs.length}</span>
                                 </div>
-                                <button
-                                  onClick={(e) => { e.stopPropagation(); setCollapsedColumns(prev => ({ ...prev, [status]: true })); }}
-                                  title={`Collapse ${status}`}
-                                  style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: 4, display: 'flex' }}
-                                >
-                                  <Minimize2 size={10} />
-                                </button>
+                                <div className="kanban-column-actions">
+                                  <button
+                                    type="button"
+                                    onClick={(e) => { e.stopPropagation(); handleQuickAdd(status, priority); }}
+                                    title={`Add ${priority} bug to ${status}`}
+                                    className="kanban-column-add"
+                                  >
+                                    <Plus size={13} />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={(e) => { e.stopPropagation(); setCollapsedColumns(prev => ({ ...prev, [status]: true })); }}
+                                    title={`Collapse ${status}`}
+                                    className="kanban-column-action-btn"
+                                  >
+                                    <Minimize2 size={11} />
+                                  </button>
+                                </div>
                               </div>
 
                               <Droppable droppableId={`${status}__${priority}`}>
@@ -767,8 +797,12 @@ export default function BugsListPage() {
                                     ref={provided.innerRef}
                                     {...provided.droppableProps}
                                     className={`kanban-droppable ${snapshot.isDraggingOver ? 'is-dragging-over' : ''}`}
-                                    style={{ padding: 2, overflowY: 'auto' }}
                                   >
+                                    {columnBugs.length === 0 && !snapshot.isDraggingOver && (
+                                      <div className="kanban-empty-state" style={{ minHeight: 68, fontSize: '0.72rem' }}>
+                                        No issues in this status
+                                      </div>
+                                    )}
                                     {columnBugs.map((bug, index) => (
                                       <Draggable key={bug.id} draggableId={bug.id} index={index}>
                                         {(provided, snapshot) => (
@@ -777,7 +811,7 @@ export default function BugsListPage() {
                                             {...provided.draggableProps}
                                             {...provided.dragHandleProps}
                                             className={`kanban-draggable-item ${snapshot.isDragging ? 'is-dragging' : ''}`}
-                                            style={{ ...provided.draggableProps.style, marginBottom: 8 }}
+                                            style={{ ...provided.draggableProps.style }}
                                           >
                                             <BugCard bug={bug} hideStatus={true} />
                                           </div>
@@ -807,49 +841,65 @@ export default function BugsListPage() {
                 const columnBugs = filtered.filter(b => b.status === status);
                 const isColumnCollapsed = collapsedColumns[status];
 
-                // Collapsed Column (Narrow 40px Strip with rotated title and count)
+                // Collapsed Column (Narrow 42px Strip with rotated title and count)
                 if (isColumnCollapsed) {
                   return (
                     <div
                       key={status}
-                      style={{
-                        width: 40, minWidth: 40, maxWidth: 40,
-                        background: 'var(--bg-secondary)', border: '1px solid var(--border)',
-                        borderRadius: 16, padding: '16px 4px', display: 'flex',
-                        flexDirection: 'column', alignItems: 'center', gap: 16,
-                        height: '100%', boxSizing: 'border-box', transition: 'all 0.2s'
-                      }}
+                      className="kanban-column-collapsed"
+                      onClick={() => setCollapsedColumns(prev => ({ ...prev, [status]: false }))}
+                      title={`Expand ${status}`}
                     >
                       <button
-                        onClick={() => setCollapsedColumns(prev => ({ ...prev, [status]: false }))}
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); setCollapsedColumns(prev => ({ ...prev, [status]: false })); }}
                         title={`Expand ${status}`}
-                        style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: 0 }}
+                        className="kanban-column-action-btn"
                       >
                         <Maximize2 size={12} />
                       </button>
-                      <div style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)', fontWeight: 700, fontSize: '0.85rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>
+                      <span
+                        className="kanban-status-dot"
+                        style={{ backgroundColor: STATUS_DOT_COLORS[status] || 'var(--accent)' }}
+                      />
+                      <div style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)', fontWeight: 700, fontSize: '0.82rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>
                         {status}
                       </div>
-                      <span className="kanban-column-count" style={{ padding: '2px 6px', fontSize: '0.62rem' }}>{columnBugs.length}</span>
+                      <span className="kanban-column-count" style={{ padding: '1px 6px', fontSize: '0.64rem' }}>{columnBugs.length}</span>
                     </div>
                   );
                 }
 
-                // Full-width Column
+                // Fixed-width Column
                 return (
                   <div key={status} className="kanban-column">
                     <div className="kanban-column-header">
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                      <div className="kanban-column-header-left">
+                        <span
+                          className="kanban-status-dot"
+                          style={{ backgroundColor: STATUS_DOT_COLORS[status] || 'var(--accent)' }}
+                        />
                         <h3 className="kanban-column-title">{status}</h3>
                         <span className="kanban-column-count">{columnBugs.length}</span>
                       </div>
-                      <button
-                        onClick={() => setCollapsedColumns(prev => ({ ...prev, [status]: true }))}
-                        title={`Collapse ${status}`}
-                        style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: 4, display: 'flex' }}
-                      >
-                        <Minimize2 size={12} />
-                      </button>
+                      <div className="kanban-column-actions">
+                        <button
+                          type="button"
+                          onClick={() => handleQuickAdd(status)}
+                          title={`Quick add bug to ${status}`}
+                          className="kanban-column-add"
+                        >
+                          <Plus size={14} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setCollapsedColumns(prev => ({ ...prev, [status]: true }))}
+                          title={`Collapse ${status}`}
+                          className="kanban-column-action-btn"
+                        >
+                          <Minimize2 size={12} />
+                        </button>
+                      </div>
                     </div>
 
                     <Droppable droppableId={status}>
@@ -859,6 +909,11 @@ export default function BugsListPage() {
                           {...provided.droppableProps}
                           className={`kanban-droppable ${snapshot.isDraggingOver ? 'is-dragging-over' : ''}`}
                         >
+                          {columnBugs.length === 0 && !snapshot.isDraggingOver && (
+                            <div className="kanban-empty-state">
+                              No issues in this status
+                            </div>
+                          )}
                           {columnBugs.map((bug, index) => (
                             <Draggable key={bug.id} draggableId={bug.id} index={index}>
                               {(provided, snapshot) => (
@@ -867,10 +922,7 @@ export default function BugsListPage() {
                                   {...provided.draggableProps}
                                   {...provided.dragHandleProps}
                                   className={`kanban-draggable-item ${snapshot.isDragging ? 'is-dragging' : ''}`}
-                                  style={{
-                                    ...provided.draggableProps.style,
-                                    marginBottom: 12
-                                  }}
+                                  style={{ ...provided.draggableProps.style }}
                                 >
                                   <BugCard bug={bug} hideStatus={true} />
                                 </div>

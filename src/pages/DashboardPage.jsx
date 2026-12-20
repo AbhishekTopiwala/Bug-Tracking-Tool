@@ -267,7 +267,7 @@ function SingleProjectDashboardView({ project, bugs, navigate }) {
       </div>
 
       {/* Internal Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: 20, alignItems: 'stretch' }}>
+      <div className="grid-split-wide">
         
         {/* Left Column - Metrics and Progress */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -616,7 +616,7 @@ export default function DashboardPage() {
       <div className="page-container" style={{ paddingTop: 24, paddingBottom: 40 }}>
 
         {/* Stats Strip */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 14, marginBottom: 28 }}>
+        <div className="grid-4" style={{ gap: 14, marginBottom: 28 }}>
           {statCards.map((s, i) => (
             <div key={s.label} className="stat-card">
               <div className="stat-icon" style={{ background: s.bg }}>
@@ -631,7 +631,7 @@ export default function DashboardPage() {
         </div>
 
         {/* Main 2-column layout */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 360px', gap: 24, alignItems: 'start' }}>
+        <div className="grid-main-sidebar">
 
           {/* LEFT — Project Health Cards */}
           <div>
@@ -650,7 +650,7 @@ export default function DashboardPage() {
             </div>
 
             {projectsLoading ? (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: 14 }}>
+              <div className="grid-2" style={{ gap: 14 }}>
                 {[1,2,3,4].map(i => <div key={i} className="skeleton" style={{ height: 160, borderRadius: 16 }} />)}
               </div>
             ) : projects.length === 0 ? (
@@ -666,7 +666,7 @@ export default function DashboardPage() {
                 navigate={navigate}
               />
             ) : (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: 14 }}>
+              <div className="grid-2" style={{ gap: 14 }}>
                 {projects.map(project => (
                   <ProjectHealthCard
                     key={project.id}

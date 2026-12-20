@@ -75,7 +75,7 @@ export default function GlobalSettingsPage() {
         </div>
       </header>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: 28 }}>
+      <div className="grid-sidebar-main" style={{ gap: 28 }}>
         {/* Left Side: System Control Switches */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
           <div className="sa-card">

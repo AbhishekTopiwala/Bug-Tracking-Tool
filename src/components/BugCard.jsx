@@ -79,51 +79,53 @@ export default function BugCard({ bug, hideStatus = false }) {
         </div>
       </div>
 
-      <h3 className="bug-card-title-premium">{bug.title}</h3>
+      <h3 className="bug-card-title-premium" title={bug.title}>{bug.title}</h3>
 
       {/* Tags */}
       {bug.tags && bug.tags.length > 0 && (
         <div className="bug-card-tags">
-          {bug.tags.slice(0, 3).map((tag) => (
+          {bug.tags.slice(0, 2).map((tag) => (
             <span key={tag} className="minimal-tag">{tag}</span>
           ))}
+          {bug.tags.length > 2 && (
+            <span className="minimal-tag minimal-tag-more">+{bug.tags.length - 2}</span>
+          )}
         </div>
       )}
 
-      <div className="bug-card-footer-premium" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 4, gap: 8, paddingTop: 6, borderTop: '1px dashed var(--border)' }}>
+      <div className="bug-card-footer-premium">
         {bug.assigneeName ? (
-          <div className="bug-card-assignee-pill" style={{ padding: '2px 6px', display: 'flex', alignItems: 'center', gap: 4 }}>
+          <div className="bug-card-assignee-pill" title={bug.assigneeName}>
             <img
-              src={`https://ui-avatars.com/api/?name=${encodeURIComponent(bug.assigneeName)}&background=6366f1&color=fff&size=24`}
+              src={`https://ui-avatars.com/api/?name=${encodeURIComponent(bug.assigneeName)}&background=5b6cff&color=fff&size=24`}
               alt={bug.assigneeName}
               className="assignee-avatar-sm"
-              style={{ width: 14, height: 14 }}
             />
-            <span style={{ fontSize: '0.7rem' }}>{bug.assigneeName}</span>
+            <span>{bug.assigneeName}</span>
           </div>
         ) : (
-          <div className="unassigned-pill" style={{ fontSize: '0.7rem' }}>Unassigned</div>
+          <div className="unassigned-pill">Unassigned</div>
         )}
         
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginLeft: 'auto' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginLeft: 'auto', flexShrink: 0 }}>
           {!hideStatus && (
-            <span className="bug-card-status-text" style={{ fontSize: '0.65rem', marginRight: 4 }}>
+            <span className="bug-card-status-text">
               {bug.status}
             </span>
           )}
           {bug.comments?.length > 0 && (
-            <div className="meta-icon-group" style={{ fontSize: '0.68rem', gap: 2 }}>
-              <MessageSquare size={12} style={{ opacity: 0.7 }} />
+            <div className="meta-icon-group" title={`${bug.comments.length} comments`}>
+              <MessageSquare size={12} />
               <span>{bug.comments.length}</span>
             </div>
           )}
           {bug.attachments?.length > 0 && (
-            <div className="meta-icon-group" style={{ fontSize: '0.68rem', gap: 2 }}>
-              <Paperclip size={12} style={{ opacity: 0.7 }} />
+            <div className="meta-icon-group" title={`${bug.attachments.length} attachments`}>
+              <Paperclip size={12} />
               <span>{bug.attachments.length}</span>
             </div>
           )}
-          <span className="bug-card-time-text" style={{ fontSize: '0.65rem', opacity: 0.8 }}>{timeAgo}</span>
+          <span className="bug-card-time-text">{timeAgo}</span>
         </div>
       </div>
     </article>

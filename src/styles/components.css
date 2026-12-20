@@ -1526,35 +1526,43 @@
 
 .bug-card-premium {
   background: var(--bg-card);
-  border-radius: 12px;
-  padding: 10px 12px;
+  border-radius: 10px;
+  padding: 12px;
   border: 1px solid var(--border);
-  border-left: 3px solid transparent;
   position: relative;
   overflow: hidden;
-  transition: box-shadow 0.25s ease, border-color 0.25s ease, transform 0.2s ease;
+  transition: box-shadow 0.18s ease, border-color 0.18s ease, transform 0.18s ease, background 0.18s ease;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   cursor: grab;
-  margin-bottom: 8px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  margin-bottom: 0;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
 .bug-card-premium:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px -8px color-mix(in srgb, var(--status-color) 40%, transparent);
-  border-color: var(--status-color);
-  border-left-color: var(--status-color);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px -6px rgba(15, 23, 42, 0.12), 0 0 0 1px color-mix(in srgb, var(--accent) 28%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
 }
 
-/* edit btn: always visible but subtle; brighter on card hover */
+.bug-card-premium:active {
+  cursor: grabbing;
+}
+
+.bug-card-premium:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Quick edit button: subtle at rest, crisp on card hover */
 .bug-card-premium .card-edit-btn {
-  opacity: 0.45;
-  transition: opacity 0.2s ease, background 0.2s, color 0.2s, border-color 0.2s, transform 0.2s;
+  opacity: 0;
+  transition: opacity 0.16s ease, background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
 }
 
-.bug-card-premium:hover .card-edit-btn {
+.bug-card-premium:hover .card-edit-btn,
+.bug-card-premium:focus-within .card-edit-btn {
   opacity: 1;
 }
 
@@ -1563,45 +1571,44 @@
   height: 8px;
   border-radius: 50%;
   flex-shrink: 0;
-  transition: box-shadow 0.3s;
+  transition: box-shadow 0.2s ease;
 }
 
 /* Pulse only for active/alert statuses */
 .status-dot-glow[data-active="true"] {
-  animation: dot-pulse 2s ease-in-out infinite;
+  animation: dot-pulse 2.2s ease-in-out infinite;
 }
 
 .bug-card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 4px;
-  gap: 8px;
+  margin-bottom: 0;
+  gap: 6px;
   flex-wrap: nowrap;
   width: 100%;
-  overflow: hidden;
+  min-width: 0;
 }
 
 .bug-card-id-text {
   font-size: 0.72rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-muted);
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
   white-space: nowrap;
   flex-shrink: 0;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.01em;
 }
 
 .bug-card-project-pill {
   font-size: 0.62rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--accent);
   background: var(--accent-light);
-  padding: 2px 7px;
+  padding: 1px 6px;
   border-radius: 4px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  max-width: 90px;
+  letter-spacing: 0.02em;
+  max-width: 88px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1610,43 +1617,40 @@
 .priority-tag {
   font-size: 0.62rem;
   font-weight: 700;
-  padding: 2px 7px;
+  padding: 2px 6px;
   border-radius: 4px;
   text-transform: uppercase;
   letter-spacing: 0.03em;
   white-space: nowrap;
+  line-height: 1.2;
 }
 
 .priority-critical {
   background: var(--danger-light);
   color: var(--danger);
-  border-left: 2px solid var(--danger);
 }
 
 .priority-high {
   background: var(--warning-light);
-  color: var(--warning);
-  border-left: 2px solid var(--warning);
+  color: #b45309;
 }
 
 .priority-medium {
   background: #eff6ff;
-  color: #3b82f6;
-  border-left: 2px solid #3b82f6;
+  color: #2563eb;
 }
 
 .priority-low {
   background: #f0fdf4;
-  color: #16a34a;
-  border-left: 2px solid #16a34a;
+  color: #15803d;
 }
 
 .bug-card-title-premium {
-  font-size: 0.875rem;
-  font-weight: 700;
+  font-size: 0.855rem;
+  font-weight: 600;
   color: var(--text-primary);
-  line-height: 1.35;
-  margin: 2px 0 4px;
+  line-height: 1.4;
+  margin: 0;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -1658,7 +1662,7 @@
   font-size: 0.78rem;
   color: var(--text-secondary);
   line-height: 1.4;
-  margin-bottom: 4px;
+  margin-bottom: 0;
   display: -webkit-box;
   -webkit-line-clamp: 1;
   -webkit-box-orient: vertical;
@@ -1670,30 +1674,40 @@
   display: flex;
   gap: 4px;
   flex-wrap: wrap;
-  margin-bottom: 2px;
+  margin: 0;
 }
 
 .minimal-tag {
-  font-size: 0.68rem;
-  font-weight: 600;
-  color: var(--text-muted);
+  font-size: 0.67rem;
+  font-weight: 500;
+  color: var(--text-secondary);
   background: var(--bg-secondary);
-  padding: 2px 7px;
+  padding: 1px 6px;
   border-radius: 4px;
   border: 1px solid var(--border);
+  line-height: 1.4;
+}
+
+.minimal-tag-more {
+  color: var(--text-muted);
+  font-weight: 600;
 }
 
 .bug-card-footer-premium {
-  padding-top: 7px;
-  border-top: 1px solid var(--border);
-  opacity: 0.9;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  margin-top: 2px;
+  border-top: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
 }
 
 .bug-card-meta-premium {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 8px;
+  gap: 10px;
+  margin-bottom: 0;
 }
 
 .bug-card-assignee-pill {
@@ -1701,13 +1715,14 @@
   align-items: center;
   gap: 5px;
   font-size: 0.72rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--text-secondary);
-  background: var(--bg-secondary);
-  padding: 3px 7px;
+  background: transparent;
+  padding: 0;
   border-radius: 100px;
-  border: 1px solid var(--border);
-  max-width: 110px;
+  border: none;
+  max-width: 130px;
+  min-width: 0;
   overflow: hidden;
 }
 
@@ -1721,28 +1736,26 @@
   font-size: 0.7rem;
   font-weight: 500;
   color: var(--text-muted);
-  font-style: italic;
-  padding: 3px 0;
+  padding: 0;
 }
 
 .assignee-avatar-sm {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
   flex-shrink: 0;
 }
 
 .meta-icon-group {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 3px;
-  font-size: 0.7rem;
+  font-size: 0.69rem;
   color: var(--text-muted);
-  font-weight: 600;
-  background: var(--bg-secondary);
-  padding: 2px 6px;
-  border-radius: 4px;
-  border: 1px solid var(--border);
+  font-weight: 500;
+  background: transparent;
+  padding: 0;
+  border: none;
 }
 
 .bug-card-bottom-row {
@@ -1753,16 +1766,15 @@
 }
 
 .bug-card-status-text {
-  font-size: 0.65rem;
-  font-weight: 700;
+  font-size: 0.64rem;
+  font-weight: 600;
   color: var(--text-muted);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  opacity: 0.8;
+  letter-spacing: 0.05em;
 }
 
 .bug-card-time-text {
-  font-size: 0.66rem;
+  font-size: 0.68rem;
   color: var(--text-muted);
   white-space: nowrap;
 }
@@ -1785,22 +1797,28 @@
   background: var(--accent-light);
   color: var(--accent);
   border-color: var(--accent);
-  transform: translateY(-1px);
 }
 
 /* ── Kanban Board ────────────────────────────────────────────────────────── */
 .kanban-board {
   display: flex;
-  gap: 12px;
+  align-items: stretch;
+  gap: 14px;
+  width: 100%;
+  max-width: 100%;
   overflow-x: auto;
-  padding-bottom: 12px;
-  height: calc(100vh - 200px);
+  overflow-y: hidden;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  padding: 2px 2px 14px 2px;
+  height: calc(100vh - 210px);
+  min-height: 460px;
   scrollbar-width: thin;
-  scrollbar-color: var(--border) transparent;
+  scrollbar-color: color-mix(in srgb, var(--text-muted) 35%, transparent) transparent;
 }
 
 .kanban-board::-webkit-scrollbar {
-  height: 6px;
+  height: 7px;
 }
 
 .kanban-board::-webkit-scrollbar-track {
@@ -1808,46 +1826,123 @@
 }
 
 .kanban-board::-webkit-scrollbar-thumb {
-  background-color: var(--border);
-  border-radius: 20px;
+  background-color: color-mix(in srgb, var(--text-muted) 30%, transparent);
+  border-radius: 999px;
+}
+
+.kanban-board::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in srgb, var(--text-muted) 50%, transparent);
 }
 
 .kanban-column {
-  flex: 1;
-  min-width: 200px;
+  flex: 0 0 288px;
+  width: 288px;
+  min-width: 288px;
+  max-width: 288px;
   background: var(--bg-secondary);
-  border-radius: 16px;
-  padding: 12px;
+  border-radius: 14px;
+  padding: 10px;
   display: flex;
   flex-direction: column;
   border: 1px solid var(--border);
   height: 100%;
   box-sizing: border-box;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.kanban-column-swimlane {
+  flex: 0 0 272px;
+  width: 272px;
+  min-width: 272px;
+  max-width: 272px;
+  background: var(--bg-card);
+  border-radius: 12px;
+  padding: 8px;
+  height: 320px;
+}
+
+.kanban-column-collapsed {
+  flex: 0 0 42px;
+  width: 42px;
+  min-width: 42px;
+  max-width: 42px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  height: 100%;
+  box-sizing: border-box;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.kanban-column-collapsed:hover {
+  background: color-mix(in srgb, var(--accent) 5%, var(--bg-secondary));
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
 }
 
 .kanban-column-header {
-  padding: 0 4px 16px 4px;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 4px 4px 10px 4px;
+  margin-bottom: 4px;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
+  background: inherit;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+}
+
+.kanban-column-header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.kanban-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
 }
 
 .kanban-column-title {
-  font-size: 0.95rem;
+  font-size: 0.86rem;
   font-weight: 700;
-  color: var(--text-secondary);
+  color: var(--text-primary);
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .kanban-column-count {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 700;
   color: var(--text-muted);
   background: var(--bg-card);
-  padding: 2px 10px;
-  border-radius: 100px;
+  padding: 1px 8px;
+  border-radius: 999px;
   border: 1px solid var(--border);
+  line-height: 1.5;
+  flex-shrink: 0;
 }
 
+.kanban-column-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.kanban-column-action-btn,
 .kanban-column-add {
   width: 24px;
   height: 24px;
@@ -1859,27 +1954,29 @@
   background: transparent;
   color: var(--text-muted);
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background 0.16s ease, color 0.16s ease;
 }
 
+.kanban-column-action-btn:hover,
 .kanban-column-add:hover {
-  background: var(--border);
-  color: var(--text-primary);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
 }
 
 .kanban-droppable {
   flex: 1;
   overflow-y: auto;
-  padding: 4px;
-  transition: all 0.2s ease;
-  border-radius: 12px;
-  border: 2px dashed transparent;
+  overflow-x: hidden;
+  padding: 4px 2px 6px 2px;
+  transition: background 0.18s ease, border-color 0.18s ease;
+  border-radius: 10px;
+  border: 1.5px dashed transparent;
   scrollbar-width: thin;
-  scrollbar-color: var(--border) transparent;
+  scrollbar-color: color-mix(in srgb, var(--text-muted) 25%, transparent) transparent;
 }
 
 .kanban-droppable::-webkit-scrollbar {
-  width: 6px;
+  width: 5px;
 }
 
 .kanban-droppable::-webkit-scrollbar-track {
@@ -1887,28 +1984,64 @@
 }
 
 .kanban-droppable::-webkit-scrollbar-thumb {
-  background-color: var(--border);
-  border-radius: 20px;
+  background-color: color-mix(in srgb, var(--text-muted) 25%, transparent);
+  border-radius: 999px;
 }
 
 .kanban-droppable.is-dragging-over {
-  background: rgba(91, 108, 255, 0.04);
-  border-color: var(--accent-light);
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.kanban-empty-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 84px;
+  padding: 16px 12px;
+  border-radius: 8px;
+  border: 1px dashed color-mix(in srgb, var(--border) 90%, transparent);
+  background: color-mix(in srgb, var(--bg-card) 55%, transparent);
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  font-weight: 500;
+  text-align: center;
+  user-select: none;
 }
 
 .kanban-draggable-item {
-  transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1);
+  transition: transform 0.18s cubic-bezier(0.2, 0, 0, 1);
+  margin-bottom: 8px;
+}
+
+.kanban-draggable-item:last-child {
+  margin-bottom: 0;
 }
 
 .kanban-draggable-item.is-dragging {
   z-index: 100;
 }
 
-.kanban-draggable-item.is-dragging>article {
-  transform: scale(1.05) rotate(2deg);
-  box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.2) !important;
+.kanban-draggable-item.is-dragging > article {
+  transform: rotate(1.5deg) scale(1.02);
+  box-shadow: 0 14px 28px -10px rgba(15, 23, 42, 0.22), 0 0 0 1.5px var(--accent) !important;
   border-color: var(--accent) !important;
-  opacity: 0.9;
+}
+
+@media (max-width: 768px) {
+  .kanban-board {
+    height: auto;
+    min-height: 420px;
+    max-height: calc(100vh - 230px);
+    gap: 10px;
+  }
+
+  .kanban-column {
+    flex: 0 0 min(82vw, 290px);
+    width: min(82vw, 290px);
+    min-width: min(82vw, 290px);
+    max-width: min(82vw, 290px);
+  }
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════

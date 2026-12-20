@@ -124,12 +124,7 @@ export default function DevDashboardPage() {
       <div className="page-container" style={{ paddingBottom: 40, paddingTop: 24 }}>
 
         {/* Metrics Grid */}
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(4, 1fr)',
-          gap: 16,
-          marginBottom: 28
-        }}>
+        <div className="grid-4" style={{ marginBottom: 28 }}>
           {/* Active Bugs */}
           <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 16, padding: 18, display: 'flex', alignItems: 'center', gap: 14 }}>
             <div style={{ width: 38, height: 38, borderRadius: 10, background: 'rgba(245,158,11,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -176,7 +171,7 @@ export default function DevDashboardPage() {
         </div>
 
         {/* Dashboard 2-Column Content Layout */}
-        <div style={{ display: 'grid', gridTemplateColumns: '3fr 2fr', gap: 24, alignItems: 'start' }}>
+        <div className="grid-main-sidebar">
           
           {/* LEFT SIDE: Focus Mode + Projects breakdown */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>

@@ -361,7 +361,7 @@ export default function DevBugDetailPage() {
           <ArrowLeft size={16} /> Back to My Bugs
         </button>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 300px', gap: 24, alignItems: 'start' }}>
+        <div className="grid-main-sidebar">
 
           {/* ── Main Content ── */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>

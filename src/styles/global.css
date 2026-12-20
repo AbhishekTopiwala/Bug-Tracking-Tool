@@ -152,18 +152,22 @@ ul {
 
 .main-content {
   flex: 1;
+  min-width: 0;
   margin-left: var(--sidebar-width);
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  overflow-x: hidden;
 }
 
 .page-container {
   flex: 1;
+  min-width: 0;
   padding: 24px;
   max-width: 1650px;
   width: 100%;
   margin: 0 auto;
+  box-sizing: border-box;
 }
 
 /* ── Typography ────────────────────────────────────────────────────────────── */
@@ -614,6 +618,33 @@ textarea.form-control {
   gap: 20px;
 }
 
+.grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.grid-main-sidebar {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 24px;
+  align-items: start;
+}
+
+.grid-sidebar-main {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.grid-split-wide {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 20px;
+  align-items: stretch;
+}
+
 /* ── Kanban Responsive ──────────────────────────────────────────────────────── */
 .filters-bar {
   display: flex;
@@ -677,8 +708,13 @@ textarea.form-control {
     margin-left: 0;
   }
 
-  .grid-3 {
+  .grid-3,
+  .grid-4 {
     grid-template-columns: repeat(2, 1fr);
+  }
+
+  .grid-main-sidebar {
+    grid-template-columns: 1fr;
   }
 
   /* Off-canvas sidebars */
@@ -814,7 +850,11 @@ textarea.form-control {
 
   /* ── Grid ── */
   .grid-2,
-  .grid-3 {
+  .grid-3,
+  .grid-4,
+  .grid-main-sidebar,
+  .grid-sidebar-main,
+  .grid-split-wide {
     grid-template-columns: 1fr;
   }
 
