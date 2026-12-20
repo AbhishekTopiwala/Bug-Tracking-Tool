@@ -154,8 +154,11 @@ function QAPortal() {
             <Route path="bugs/:id/edit" element={<BugFormPage />} />
             <Route path="ai-generator" element={<AIGeneratorPage />} />
             <Route path="agent" element={<AgentDashboardPage />} />
+            {/* Inactive while AI Testing Bot is marked Coming Soon
             <Route path="agent/runs/:runId" element={<RunDetailPage />} />
             <Route path="agent/runs/:runId/tests/:testId" element={<TestResultPage />} />
+            */}
+            <Route path="agent/*" element={<Navigate to="/qa/agent" replace />} />
             <Route path="test-cases" element={<TestCasesPage />} />
             <Route path="notifications" element={<NotificationsPage />} />
             <Route path="settings" element={<SettingsPage />} />

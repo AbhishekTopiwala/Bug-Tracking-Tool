@@ -65,14 +65,10 @@ export function usePlanLimits() {
     // 2. One-time fetch for project and user counts (these don't need to be live)
     Promise.all([
       getDocs(query(collection(db, 'projects'), where('organizationId', '==', orgId))),
-      getDocs(query(
-        collection(db, 'users'),
-        where('organizationId', '==', orgId),
-        where('isActive', '!=', false),
-      )),
+      getDocs(query(collection(db, 'users'), where('organizationId', '==', orgId))),
     ]).then(([projectsSnap, usersSnap]) => {
       setProjectCount(projectsSnap.size);
-      setUserCount(usersSnap.size);
+      setUserCount(usersSnap.docs.filter((d) => d.data()?.isActive !== false).length);
     }).catch((err) => {
       console.error('[usePlanLimits] Failed to fetch counts:', err);
     });

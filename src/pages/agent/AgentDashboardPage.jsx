@@ -107,199 +107,90 @@ export default function AgentDashboardPage() {
             <Bot size={28} />
           </div>
           <div>
-            <h1>AI Testing Bot</h1>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <h1>AI Testing Bot</h1>
+              <span
+                style={{
+                  fontSize: '0.75rem',
+                  fontWeight: 700,
+                  padding: '3px 10px',
+                  borderRadius: 999,
+                  background: 'rgba(79, 70, 229, 0.12)',
+                  color: '#4f46e5',
+                  border: '1px solid rgba(79, 70, 229, 0.25)',
+                }}
+              >
+                Coming Soon
+              </span>
+            </div>
             <p>Execute autonomous web scenario tests using natural language instructions</p>
           </div>
         </div>
-        <button className="btn btn-secondary" onClick={refreshRuns} title="Refresh Runs">
-          <RefreshCw size={16} /> Refresh
-        </button>
       </div>
 
-      {/* Main Input Form */}
-      <div className="agent-card">
-        <div className="agent-card-title">
-          <Sparkles size={20} style={{ color: '#4f46e5' }} />
-          New Instruction-Driven Test Scenario
+      {/* Coming Soon Card */}
+      <div
+        className="agent-card"
+        style={{
+          textAlign: 'center',
+          padding: '56px 28px',
+          maxWidth: 680,
+          margin: '24px auto',
+        }}
+      >
+        <div
+          style={{
+            width: 64,
+            height: 64,
+            borderRadius: 16,
+            background: 'rgba(79, 70, 229, 0.1)',
+            color: '#4f46e5',
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            marginBottom: 18,
+          }}
+        >
+          <Sparkles size={30} />
         </div>
-
-        <form onSubmit={handleSubmit}>
-          <div className="agent-form-grid">
-            <div className="agent-form-group">
-              <label className="agent-label">Target Website URL *</label>
-              <input
-                type="url"
-                className="agent-input"
-                placeholder="https://example.com/login"
-                value={targetUrl}
-                onChange={(e) => setTargetUrl(e.target.value)}
-                required
-              />
-            </div>
-
-            <div className="agent-form-group">
-              <label className="agent-label">Module Category</label>
-              <select
-                className="agent-select"
-                value={moduleCategory}
-                onChange={(e) => setModuleCategory(e.target.value)}
-              >
-                <option value="Authentication">Authentication (Login/Signup)</option>
-                <option value="Forms & Inputs">Forms & Input Validation</option>
-                <option value="Checkout & Payment">Checkout & Payment</option>
-                <option value="Dashboard & Tables">Dashboard & Tables</option>
-                <option value="Navigation">Navigation & Links</option>
-                <option value="General">General E2E</option>
-              </select>
-            </div>
-
-            <div className="agent-form-group full-width">
-              <label className="agent-label">Test Instructions & Scenarios *</label>
-              <textarea
-                className="agent-textarea"
-                placeholder="Describe what the AI Bot should test in plain English. Example: 'Go to signup page, fill invalid email, click Submit, and check for validation message...'"
-                value={instructions}
-                onChange={(e) => setInstructions(e.target.value)}
-                required
-              />
-              
-              {/* Presets */}
-              <div style={{ marginTop: 10 }}>
-                <span className="agent-label" style={{ fontSize: '0.78rem' }}>💡 Try These Instruction Presets:</span>
-                <div className="agent-preset-chips">
-                  {PRESETS.map((preset, idx) => (
-                    <button
-                      key={idx}
-                      type="button"
-                      className="agent-preset-chip"
-                      onClick={() => handleApplyPreset(preset)}
-                    >
-                      + {preset.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div style={{ marginTop: 24, textAlign: 'right' }}>
-            <button type="submit" className="agent-run-btn" disabled={isSubmitting}>
-              {isSubmitting ? (
-                <>
-                  <RefreshCw className="animate-spin" size={18} />
-                  Launching AI Bot...
-                </>
-              ) : (
-                <>
-                  <Play size={18} />
-                  Run AI Test Scenario
-                </>
-              )}
-            </button>
-          </div>
-        </form>
-      </div>
-
-      {/* History Table */}
-      <div className="agent-card">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-          <div className="agent-card-title" style={{ marginBottom: 0 }}>Recent Test Runs ({runs.length})</div>
-          {runs.length > 0 && (
-            <button
-              type="button"
-              onClick={handleClearAllRuns}
-              className="btn btn-secondary btn-sm"
-              style={{ color: '#ef4444', borderColor: '#fca5a5', display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.8rem' }}
-            >
-              <Trash2 size={14} /> Clear All Runs
-            </button>
-          )}
+        <h2 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: 10 }}>
+          AI Testing Bot is Coming Soon
+        </h2>
+        <p style={{ color: '#64748b', lineHeight: 1.6, maxWidth: 500, margin: '0 auto 24px' }}>
+          We are upgrading our autonomous browser testing engine for reliable multi-step execution
+          and live screenshot telemetry. In the meantime, you can generate formal bug reports and
+          test cases instantly using AI.
+        </p>
+        <div style={{ display: 'inline-flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => navigate('/qa/ai-generator')}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
+          >
+            <Zap size={16} />
+            Open AI Bug Generator
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => navigate('/qa/test-cases')}
+          >
+            Go to Test Cases
+          </button>
         </div>
-
-        {loading && runs.length === 0 ? (
-          <div style={{ padding: 40, textAlign: 'center', color: '#64748b' }}>
-            Loading test runs...
-          </div>
-        ) : runs.length === 0 ? (
-          <div style={{ padding: 40, textAlign: 'center', color: '#64748b' }}>
-            No test runs yet. Launch your first scenario above!
-          </div>
-        ) : (
-          <div style={{ overflowX: 'auto' }}>
-            <table className="runs-table">
-              <thead>
-                <tr>
-                  <th>Status</th>
-                  <th>Target URL</th>
-                  <th>Module</th>
-                  <th>Instructions</th>
-                  <th>Date</th>
-                  <th style={{ textAlign: 'right' }}>Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {runs.map((run) => {
-                  const runId = run.scanId || run.id;
-                  const isDeleting = deletingId === runId;
-
-                  return (
-                    <tr key={runId} onClick={() => navigate(`/qa/agent/runs/${runId}`)} style={{ cursor: 'pointer' }}>
-                      <td>
-                        <span className={`status-badge ${run.status || 'pending'}`}>
-                          {run.status === 'completed' || run.status === 'passed' ? <CheckCircle2 size={13} /> :
-                           run.status === 'failed' ? <XCircle size={13} /> :
-                           <Clock size={13} />}
-                          {run.status || 'pending'}
-                        </span>
-                      </td>
-                      <td style={{ fontWeight: 600, color: '#4f46e5' }}>
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                          {run.targetUrl}
-                          <ExternalLink size={12} />
-                        </span>
-                      </td>
-                      <td>{run.moduleCategory || 'General'}</td>
-                      <td style={{ maxWidth: 300, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: '#475569' }}>
-                        {run.instructions}
-                      </td>
-                      <td style={{ fontSize: '0.82rem', color: '#64748b' }}>
-                        {run.createdAt ? new Date(run.createdAt.seconds ? run.createdAt.seconds * 1000 : run.createdAt).toLocaleString() : 'Just now'}
-                      </td>
-                      <td style={{ textAlign: 'right' }}>
-                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                          <button className="btn btn-secondary btn-sm" style={{ padding: '4px 10px', fontSize: '0.8rem' }}>
-                            Details &rarr;
-                          </button>
-                          <button
-                            type="button"
-                            onClick={(e) => handleDeleteRun(e, runId)}
-                            disabled={isDeleting}
-                            title="Delete test run"
-                            style={{
-                              background: '#fef2f2',
-                              border: '1px solid #fecaca',
-                              color: '#ef4444',
-                              cursor: 'pointer',
-                              padding: '5px 8px',
-                              borderRadius: 6,
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              transition: 'all 0.15s ease',
-                            }}
-                          >
-                            {isDeleting ? <RefreshCw className="animate-spin" size={14} /> : <Trash2 size={14} />}
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
       </div>
+
+      {/* Inactive / Commented out until AI Testing Bot v2 launch
+      <div className="agent-card">
+        ...
+      </div>
+      */}
     </div>
   );
 }
+/*
+  Legacy active JSX kept for reference:
+  PRESETS, handleApplyPreset, handleSubmit, handleDeleteRun, handleClearAllRuns,
+  runs-table, agent-run-btn — disabled while AI Testing Bot is marked Coming Soon.
+*/

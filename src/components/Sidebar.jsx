@@ -9,7 +9,7 @@ const navItems = [
   { to: '/qa', icon: LayoutDashboard, label: 'Dashboard', exact: true },
   { to: '/qa/projects', icon: Folder, label: 'Projects' },
   { to: '/qa/bugs/new', icon: Plus, label: 'Report Bug' },
-  { to: '/qa/agent', icon: Bot, label: 'AI Testing Bot' },
+  { to: '/qa/agent', icon: Bot, label: 'AI Testing Bot', badge: 'Soon' },
   { to: '/qa/ai-generator', icon: Zap, label: 'AI Bug Generator' },
   { to: '/qa/test-cases', icon: TestTube2, label: 'Test Cases' },
 ];
@@ -63,7 +63,7 @@ export default function Sidebar({ unreadCount = 0 }) {
 
         {/* Navigation */}
         <nav className="sidebar-nav">
-          {navItems.map(({ to, icon: Icon, label, exact }) => (
+          {navItems.map(({ to, icon: Icon, label, exact, badge }) => (
             <NavLink
               key={to}
               to={to}
@@ -96,6 +96,22 @@ export default function Sidebar({ unreadCount = 0 }) {
             >
               <Icon size={16} />
               {label}
+              {badge && (
+                <span
+                  style={{
+                    marginLeft: 'auto',
+                    fontSize: '0.65rem',
+                    fontWeight: 700,
+                    padding: '2px 7px',
+                    borderRadius: 999,
+                    background: 'rgba(99, 102, 241, 0.14)',
+                    color: '#818cf8',
+                    letterSpacing: '0.02em',
+                  }}
+                >
+                  {badge}
+                </span>
+              )}
             </NavLink>
           ))}
 
