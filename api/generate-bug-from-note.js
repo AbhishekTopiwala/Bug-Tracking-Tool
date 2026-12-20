@@ -33,10 +33,13 @@ export default async function handler(req, res) {
   }
 
   // ── Validate input ────────────────────────────────────────────────────────
-  const { note, organizationId } = req.body || {};
+  const { note, imageBase64 = null, imageMimeType = null, organizationId } = req.body || {};
 
-  if (!note || typeof note !== 'string') {
-    return sendError(res, 400, 'note is required and must be a string');
+  const hasNote = typeof note === 'string' && note.trim().length > 0;
+  const hasImage = Boolean(imageBase64 && imageMimeType);
+
+  if (!hasNote && !hasImage) {
+    return sendError(res, 400, 'Either a QA note or an image is required');
   }
 
   // ── Quota check ───────────────────────────────────────────────────────────
@@ -55,7 +58,8 @@ export default async function handler(req, res) {
 
   const genAI = new GoogleGenerativeAI(apiKey);
 
-  const systemInstruction = `You are a QA engineer assistant. Convert the short QA note into a formal bug report.
+  const systemInstruction = `You are a QA engineer assistant. Convert the provided QA note and/or bug screenshot into a formal bug report.
+If an image is provided, carefully inspect visible UI errors, console/network messages, broken layouts, or unexpected states.
 Respond ONLY with a valid JSON object (no markdown, no code blocks) in this exact format:
 {
   "title": "Clear, concise bug title",
@@ -68,12 +72,22 @@ Respond ONLY with a valid JSON object (no markdown, no code blocks) in this exac
 
 Priority must be one of: Low, Medium, High, Critical`;
 
+  const contents = [];
+  if (hasImage) {
+    contents.push({ inlineData: { data: imageBase64, mimeType: imageMimeType } });
+  }
+  contents.push({
+    text: hasNote
+      ? `QA Note: "${note.trim()}"`
+      : 'Analyze this screenshot and generate a detailed formal bug report for the issue visible in the image.',
+  });
+
   try {
     const result = await generateGeminiContentWithRetry(
       genAI,
       'gemini-3.5-flash-lite',
       systemInstruction,
-      `QA Note: "${note}"`
+      contents
     );
     const text = result.response.text().trim();
     const cleaned = text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();

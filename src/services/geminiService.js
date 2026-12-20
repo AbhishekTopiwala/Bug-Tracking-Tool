@@ -30,7 +30,7 @@ async function fetchFromApi(endpoint, payload) {
   return data.result || data;
 }
 
-export async function generateBugFromNote(note) {
+export async function generateBugFromNote(note, imageBase64 = null, imageMimeType = null) {
   try {
     const orgId = getCurrentOrgId();
     console.log("Note:", note);
@@ -38,11 +38,13 @@ export async function generateBugFromNote(note) {
 
     if (import.meta.env.MODE === 'development') {
       const fn = httpsCallable(functions, 'generateBugFromNote');
-      const result = await fn({ note, organizationId: orgId });
+      const result = await fn({ note, imageBase64, imageMimeType, organizationId: orgId });
       return result.data;
     } else {
       return await fetchFromApi('/api/generate-bug-from-note', {
         note,
+        imageBase64,
+        imageMimeType,
         organizationId: orgId
       });
     }

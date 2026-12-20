@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Zap, Wand2, Loader2, Copy, CheckCheck, ChevronRight,
-  RotateCcw, AlertCircle, ArrowRight
+  RotateCcw, AlertCircle, ArrowRight, ImagePlus, X
 } from 'lucide-react';
 import Topbar from '../components/Topbar';
 import { generateBugFromNote } from '../services/geminiService';
@@ -12,12 +12,47 @@ import { usePlanLimits } from '../hooks/usePlanLimits';
 
 export default function AIGeneratorPage() {
   const [note, setNote] = useState('');
+  const [imageBase64, setImageBase64] = useState(null);
+  const [imageMimeType, setImageMimeType] = useState(null);
+  const [imagePreview, setImagePreview] = useState(null);
+  const [imageName, setImageName] = useState('');
+  const fileInputRef = useRef(null);
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
   const [history, setHistory] = useState([]);
   const navigate = useNavigate();
   const { canUseAI, incrementAIUsage, aiUsed, aiQuota, isUnlimitedAI } = usePlanLimits();
+
+  const processImageFile = (file) => {
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      toast.error('Please upload a valid image file (PNG, JPG, WEBP)');
+      return;
+    }
+    if (file.size > 4 * 1024 * 1024) {
+      toast.error('Image must be under 4 MB');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = reader.result;
+      const base64 = String(dataUrl).split(',')[1];
+      setImageBase64(base64);
+      setImageMimeType(file.type);
+      setImagePreview(dataUrl);
+      setImageName(file.name || 'pasted-screenshot.png');
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const clearImage = () => {
+    setImageBase64(null);
+    setImageMimeType(null);
+    setImagePreview(null);
+    setImageName('');
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
 
   const examples = [
     'video selects 360p instead of 720p when auto quality is enabled',
@@ -28,7 +63,7 @@ export default function AIGeneratorPage() {
   ];
 
   const handleGenerate = async () => {
-    if (!note.trim()) return toast.error('Please enter a QA note first');
+    if (!note.trim() && !imageBase64) return toast.error('Please enter a QA note or upload a screenshot');
 
     // ── Plan limit enforcement ──
     if (!canUseAI()) return;
@@ -36,9 +71,9 @@ export default function AIGeneratorPage() {
     setLoading(true);
     setResult(null);
     try {
-      const bug = await generateBugFromNote(note);
+      const bug = await generateBugFromNote(note.trim(), imageBase64, imageMimeType);
       setResult(bug);
-      setHistory((h) => [{ note, bug, timestamp: new Date() }, ...h.slice(0, 4)]);
+      setHistory((h) => [{ note: note.trim() || imageName || 'Screenshot Bug', bug, timestamp: new Date() }, ...h.slice(0, 4)]);
       toast.success('Bug report generated! ✨');
       // Track usage AFTER successful generation
       await incrementAIUsage();
@@ -82,16 +117,87 @@ export default function AIGeneratorPage() {
                 <textarea
                   id="ai-note-input"
                   className="form-control"
-                  placeholder="Describe the bug in your own words... e.g. 'video auto-quality picks 360p instead of 720p'"
+                  placeholder="Describe the bug in your own words... or paste/upload a screenshot below"
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
-                  rows={5}
+                  rows={4}
                   style={{ resize: 'none' }}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) handleGenerate();
                   }}
+                  onPaste={(e) => {
+                    const imgItem = Array.from(e.clipboardData?.items || []).find((i) => i.type.startsWith('image/'));
+                    if (imgItem) {
+                      const file = imgItem.getAsFile();
+                      if (file) processImageFile(file);
+                    }
+                  }}
                 />
-                <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Press Ctrl+Enter to generate</p>
+                <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Press Ctrl+Enter to generate • Supports Ctrl+V image paste</p>
+              </div>
+
+              {/* Screenshot Upload */}
+              <div className="form-group" style={{ marginTop: 4 }}>
+                <label className="form-label">Bug Screenshot (Optional)</label>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  style={{ display: 'none' }}
+                  onChange={(e) => processImageFile(e.target.files?.[0])}
+                />
+                {!imagePreview ? (
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    style={{
+                      width: '100%',
+                      padding: '14px 16px',
+                      borderRadius: 10,
+                      border: '1.5px dashed var(--border)',
+                      background: 'var(--bg-primary)',
+                      color: 'var(--text-secondary)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: 8,
+                      fontSize: '0.84rem',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <ImagePlus size={16} style={{ color: 'var(--accent)' }} />
+                    Upload Screenshot (PNG, JPG, WEBP up to 4 MB)
+                  </button>
+                ) : (
+                  <div
+                    style={{
+                      position: 'relative',
+                      borderRadius: 10,
+                      border: '1px solid var(--border)',
+                      background: 'var(--bg-primary)',
+                      padding: 8,
+                    }}
+                  >
+                    <img
+                      src={imagePreview}
+                      alt="Bug screenshot preview"
+                      style={{ width: '100%', maxHeight: 180, objectFit: 'contain', borderRadius: 6, display: 'block' }}
+                    />
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 6, padding: '0 4px' }}>
+                      <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {imageName}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={clearImage}
+                        className="btn btn-ghost btn-sm"
+                        style={{ padding: '2px 8px', fontSize: '0.74rem', color: 'var(--danger)', display: 'inline-flex', alignItems: 'center', gap: 4 }}
+                      >
+                        <X size={13} /> Remove
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
 
               <div style={{ display: 'flex', gap: 10, marginTop: 4 }}>
@@ -100,7 +206,7 @@ export default function AIGeneratorPage() {
                   className="btn btn-primary"
                   style={{ flex: 1, justifyContent: 'center' }}
                   onClick={handleGenerate}
-                  disabled={loading || !note.trim()}
+                  disabled={loading || (!note.trim() && !imageBase64)}
                 >
                   {loading ? (
                     <>
@@ -113,8 +219,8 @@ export default function AIGeneratorPage() {
                     </>
                   )}
                 </button>
-                {note && (
-                  <button className="btn btn-secondary btn-icon" onClick={() => { setNote(''); setResult(null); }}>
+                {(note || imageBase64) && (
+                  <button className="btn btn-secondary btn-icon" onClick={() => { setNote(''); clearImage(); setResult(null); }}>
                     <RotateCcw size={16} />
                   </button>
                 )}
