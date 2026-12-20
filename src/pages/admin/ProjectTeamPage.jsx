@@ -14,7 +14,11 @@ import { usePlanLimits } from '../../hooks/usePlanLimits';
 
 // ── Memoized List Item ──
 const MemberItem = memo(({ user, isAssigned, onToggle }) => {
-  const initials = (user.name || user.email || '?').charAt(0).toUpperCase();
+  const displayLabel =
+    user.name ||
+    user.displayName ||
+    (typeof user.email === 'string' && user.email ? user.email.split('@')[0] : 'Unknown User');
+  const initials = displayLabel.charAt(0).toUpperCase() || '?';
 
   return (
     <div
@@ -59,7 +63,7 @@ const MemberItem = memo(({ user, isAssigned, onToggle }) => {
             fontWeight: 900, fontSize: '1.1rem', color: 'var(--text-primary)', letterSpacing: '-0.02em',
             whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'
           }}>
-            {user.name || user.email.split('@')[0]}
+            {displayLabel}
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 6, flexWrap: 'wrap' }}>
             <span style={{
@@ -72,7 +76,7 @@ const MemberItem = memo(({ user, isAssigned, onToggle }) => {
             <span style={{ width: 4, height: 4, borderRadius: '50%', background: 'var(--border)', opacity: 0.5 }} />
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--text-muted)', fontSize: '0.8rem', fontWeight: 500, minWidth: 0 }}>
               <Mail size={12} style={{ flexShrink: 0 }} />
-              <span style={{ opacity: 0.8, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{user.email}</span>
+              <span style={{ opacity: 0.8, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{user.email || 'No email'}</span>
             </div>
           </div>
         </div>
@@ -136,8 +140,8 @@ export default function ProjectTeamPage() {
   const filteredUsers = useMemo(() => {
     const q = search.toLowerCase();
     return allUsers.filter(u => {
-      const matchesSearch = (u.name || u.email || '').toLowerCase().includes(q) ||
-        u.role?.toLowerCase().includes(q);
+      const matchesSearch = (u.name || u.displayName || u.email || '').toLowerCase().includes(q) ||
+        (u.role || '').toLowerCase().includes(q);
       const matchesRole = roleFilter === 'All' || u.role === roleFilter;
       return matchesSearch && matchesRole;
     });
