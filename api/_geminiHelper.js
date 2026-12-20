@@ -159,11 +159,13 @@ async function generateGeminiContentWithRetry(
 ) {
   // Define fallback chain per starting model
   const fallbackChain = {
-    'gemini-2.5-pro':        ['gemini-2.5-pro', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'],
-    'gemini-2.5-flash':      ['gemini-2.5-flash', 'gemini-2.5-flash-lite'],
-    'gemini-2.5-flash-lite': ['gemini-2.5-flash-lite', 'gemini-2.5-flash'],
+    'gemini-3.5-flash':      ['gemini-3.5-flash', 'gemini-3.5-flash-lite'],
+    'gemini-3.5-flash-lite': ['gemini-3.5-flash-lite', 'gemini-3.5-flash'],
+    'gemini-2.5-pro':        ['gemini-3.5-flash', 'gemini-3.5-flash-lite'],
+    'gemini-2.5-flash':      ['gemini-3.5-flash', 'gemini-3.5-flash-lite'],
+    'gemini-2.5-flash-lite': ['gemini-3.5-flash-lite', 'gemini-3.5-flash'],
   };
-  const chain = fallbackChain[defaultModel] || [defaultModel, 'gemini-2.5-flash'];
+  const chain = fallbackChain[defaultModel] || [defaultModel, 'gemini-3.5-flash'];
   let chainIdx = 0;
   let currentModel = chain[0];
   let delay = 1000;

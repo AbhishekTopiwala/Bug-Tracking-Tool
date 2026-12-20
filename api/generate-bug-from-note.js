@@ -71,7 +71,7 @@ Priority must be one of: Low, Medium, High, Critical`;
   try {
     const result = await generateGeminiContentWithRetry(
       genAI,
-      'gemini-2.5-flash-lite',
+      'gemini-3.5-flash-lite',
       systemInstruction,
       `QA Note: "${note}"`
     );

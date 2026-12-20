@@ -71,7 +71,7 @@ If no existing bugs are similar, return: []`;
   try {
     const result = await generateGeminiContentWithRetry(
       genAI,
-      'gemini-2.5-flash-lite',
+      'gemini-3.5-flash-lite',
       systemInstruction,
       `New bug title: "${title}"\n\nExisting bugs:\n${bugList}`
     );

@@ -225,7 +225,7 @@ Generate 4 to 6 precise execution steps.`;
 
           const result = await generateGeminiContentWithRetry(
             genAI,
-            'gemini-2.5-pro',
+            'gemini-3.5-flash',
             systemPrompt,
             prompt
           );

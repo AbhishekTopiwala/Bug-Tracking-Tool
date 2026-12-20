@@ -85,7 +85,7 @@ Respond ONLY with a valid JSON object (no markdown, no code blocks) in this exac
   try {
     const result = await generateGeminiContentWithRetry(
       genAI,
-      'gemini-2.5-flash-lite',
+      'gemini-3.5-flash-lite',
       systemInstruction,
       contents
     );
