@@ -30,6 +30,18 @@ function getRazorpayConfig() {
 
 // Environment-aware pricing — mirrors frontend paymentService.js logic
 // Priority: APP_ENV env var → VITE_APP_ENV env var → VERCEL_ENV → 'production'
+function detectAppEnv() {
+  const raw =
+    process.env.APP_ENV ||
+    process.env.VITE_APP_ENV ||
+    (process.env.VERCEL_ENV === 'preview' ? 'stage' : process.env.VERCEL_ENV) ||
+    'production';
+  const normalized = String(raw).trim().toLowerCase();
+  if (normalized === 'staging') return 'stage';
+  if (normalized === 'prod') return 'production';
+  return normalized;
+}
+
 function normalizePlanId(rawPlanId) {
   if (!rawPlanId) return '';
   let str = typeof rawPlanId === 'object' ? (rawPlanId.id || rawPlanId.planId || '') : String(rawPlanId);
@@ -47,6 +59,10 @@ function normalizePlanId(rawPlanId) {
     '1-rs-test-plan': 'free',
     'free-plan': 'free',
     'free_plan': 'free',
+    'team-plan': 'team',
+    'team_plan': 'team',
+    'growth-plan': 'growth',
+    'growth_plan': 'growth',
     'pro-plan': 'pro',
     'pro_plan': 'pro',
     'business-plan': 'business',
@@ -74,6 +90,8 @@ function getPlanPrices() {
   return {
     free: { monthly: starterPrice, yearly: starterPrice },
     starter: { monthly: starterPrice, yearly: starterPrice },
+    team: { monthly: 499, yearly: 399 },
+    growth: { monthly: 1499, yearly: 1199 },
     pro: { monthly: 99, yearly: 79 },
     business: { monthly: 199, yearly: 159 },
   };
@@ -106,7 +124,7 @@ export default async function handler(req, res) {
 
     if (!planPrices[effectivePlanId]) {
       console.error(`[create-razorpay-order] Invalid plan ID received: ${JSON.stringify(planId)} (effective: "${effectivePlanId}"). Available keys: ${Object.keys(planPrices).join(', ')}`);
-      return sendError(res, 400, `Invalid plan ID: "${planId}". Supported plans are: free, starter, pro, business.`);
+      return sendError(res, 400, `Invalid plan ID: "${planId}". Supported plans are: free, starter, team, growth, pro, business.`);
     }
 
     // 3. Calculate Pricing (Server-side source of truth)
@@ -124,7 +142,7 @@ export default async function handler(req, res) {
 
     if (upperCoupon === 'STAGE100') {
       // Staging-only hardcoded 100% off coupon — rejected in production
-      if (APP_ENV === 'production') {
+      if (detectAppEnv() === 'production') {
         return sendError(res, 400, 'Invalid coupon code.');
       }
       discount = basePrice;
