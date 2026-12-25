@@ -17,6 +17,7 @@ export default function AIGeneratorPage() {
   const [imagePreview, setImagePreview] = useState(null);
   const [imageName, setImageName] = useState('');
   const fileInputRef = useRef(null);
+  const inFlightRef = useRef(false);
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -63,11 +64,13 @@ export default function AIGeneratorPage() {
   ];
 
   const handleGenerate = async () => {
+    if (inFlightRef.current || loading) return;
     if (!note.trim() && !imageBase64) return toast.error('Please enter a QA note or upload a screenshot');
 
     // ── Plan limit enforcement ──
     if (!canUseAI()) return;
 
+    inFlightRef.current = true;
     setLoading(true);
     setResult(null);
     try {
@@ -76,11 +79,14 @@ export default function AIGeneratorPage() {
       setHistory((h) => [{ note: note.trim() || imageName || 'Screenshot Bug', bug, timestamp: new Date() }, ...h.slice(0, 4)]);
       toast.success('Bug report generated! ✨');
       // Track usage AFTER successful generation
-      await incrementAIUsage();
+      if (!bug?.cached) {
+        await incrementAIUsage();
+      }
     } catch (err) {
       console.error(err);
-      toast.error('AI generation failed. Check your Gemini API key.');
+      toast.error(err?.message || 'AI generation failed. Check your Gemini API key.');
     } finally {
+      inFlightRef.current = false;
       setLoading(false);
     }
   };

@@ -19,6 +19,7 @@ import {
 } from 'firebase/firestore';
 import { db } from '../firebase/config';
 import { uploadToCloudinary } from './cloudinaryService';
+import { isValidStatusTransition } from '../utils/statusRules';
 
 let currentOrgId = 'default_org_id';
 let currentUserRole = 'QA';
@@ -80,6 +81,7 @@ export async function createBug(bugData) {
 
   const docRef = await addDoc(collection(db, 'bugs'), {
     ...bugData,
+    status: 'Open', // New bugs always start in Open status
     organizationId: currentOrgId,
     bugNumber: nextNumber,
     bugKey: bugKey,
@@ -92,22 +94,35 @@ export async function createBug(bugData) {
       type: 'event',
       user: bugData.reportedByName || 'QA',
       timestamp: new Date().toISOString(),
-      details: 'Bug reported'
+      details: 'Bug reported with status Open'
     }]
   });
   return docRef.id;
 }
 
-export async function updateBug(id, data, userName = 'Someone') {
+export async function updateBug(id, data, userName = 'Someone', userRole = currentUserRole) {
   const ref = doc(db, 'bugs', id);
   const updateData = { ...data, updatedAt: serverTimestamp() };
   
   if (data.status) {
+    const existingSnap = await getDoc(ref);
+    const currentStatus = existingSnap.exists() ? existingSnap.data()?.status : null;
+
+    if (currentStatus && data.status !== currentStatus && userRole) {
+      if (!isValidStatusTransition(currentStatus, data.status, userRole)) {
+        throw new Error(`Role "${userRole}" is not allowed to change status from "${currentStatus}" to "${data.status}".`);
+      }
+    }
+
     updateData.history = arrayUnion({
       type: 'status',
       user: userName,
+      fromStatus: currentStatus || undefined,
+      toStatus: data.status,
       timestamp: new Date().toISOString(),
-      details: `Status changed to ${data.status}`
+      details: currentStatus && currentStatus !== data.status
+        ? `Status changed from ${currentStatus} to ${data.status}`
+        : `Status changed to ${data.status}`
     });
   } else {
     updateData.history = arrayUnion({

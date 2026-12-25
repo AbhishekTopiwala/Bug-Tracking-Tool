@@ -117,7 +117,7 @@ export default function DevBugDetailPage() {
     if (newStatus === bug.status) return;
     setUpdatingStatus(newStatus);
     try {
-      await updateBug(id, { status: newStatus }, userProfile?.displayName || currentUser?.displayName);
+      await updateBug(id, { status: newStatus }, userProfile?.displayName || currentUser?.displayName, userProfile?.role || 'Developer');
       setBug((b) => ({ ...b, status: newStatus }));
       toast.success(`Status updated → ${newStatus}`);
 

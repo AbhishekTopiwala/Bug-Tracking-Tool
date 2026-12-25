@@ -1,43 +1,50 @@
-export const STATUSES = ['Open', 'In Progress', 'Done', 'Resolved', 'Reopen', 'Reproduced'];
+export const STATUSES = ['Open', 'In Progress', 'Done', 'Resolved', 'Reopened', 'Reproduced'];
+
+const ADMIN_ROLES = new Set(['Admin', 'org_admin', 'super_admin', 'Superadmin', 'Manager', 'OrgOwner']);
+
+export const isAdminRole = (role) => ADMIN_ROLES.has(role);
+
+export const normalizeStatus = (status) => (status === 'Reopen' ? 'Reopened' : status);
 
 export const getValidStatusTransitions = (currentStatus, role) => {
-  // Admin can move any bug to any status
-  if (['Admin', 'org_admin', 'super_admin', 'Superadmin', 'Manager'].includes(role)) return STATUSES;
+  const normalized = normalizeStatus(currentStatus);
+
+  // Admin / OrgOwner can move any bug to any status
+  if (isAdminRole(role)) {
+    return STATUSES.includes(currentStatus) ? STATUSES : [currentStatus, ...STATUSES];
+  }
 
   if (role === 'Developer') {
-    switch (currentStatus) {
+    switch (normalized) {
       case 'Open':
         return ['Open', 'In Progress'];
       case 'In Progress':
         return ['In Progress', 'Done'];
-      case 'Reopen':
       case 'Reopened':
-        return ['Reopen', 'In Progress'];
       case 'Reproduced':
-        return ['Reproduced', 'In Progress'];
+        return [currentStatus, 'In Progress'];
       case 'Done':
       case 'Resolved':
       default:
-        return [currentStatus]; // Once Done or Resolved, dev cannot change it
-    }
-  } else {
-    // QA role
-    switch (currentStatus) {
-      case 'Open':
-        return ['Open', 'Reproduced']; // QA can mark as Reproduced but cannot move to In Progress (that's Developer's job)
-      case 'In Progress':
-        return ['In Progress']; // QA cannot touch in progress bugs
-      case 'Done':
-        return ['Done', 'Resolved', 'Reopen'];
-      case 'Resolved':
-        return ['Resolved', 'Reproduced'];
-      case 'Reopen':
-      case 'Reopened':
-        return ['Reopen']; // QA cannot change directly; Developer must move to In Progress
-      case 'Reproduced':
-        return ['Reproduced']; // Developer must move to In Progress
-      default:
-        return [currentStatus];
+        return [currentStatus]; // Developer cannot mark Resolved or change Done/Resolved bugs
     }
   }
+
+  // QA role (default)
+  switch (normalized) {
+    case 'Done':
+      return ['Done', 'Resolved', 'Reopened', 'Reproduced'];
+    case 'Open':
+    case 'In Progress':
+    case 'Resolved':
+    case 'Reopened':
+    case 'Reproduced':
+    default:
+      return [currentStatus]; // QA can only transition bugs from Done -> Resolved / Reopened / Reproduced
+  }
+};
+
+export const isValidStatusTransition = (currentStatus, nextStatus, role) => {
+  if (!nextStatus || currentStatus === nextStatus) return true;
+  return getValidStatusTransitions(currentStatus, role).includes(nextStatus);
 };

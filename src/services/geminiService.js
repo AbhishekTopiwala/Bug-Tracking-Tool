@@ -12,16 +12,30 @@ async function fetchFromApi(endpoint, payload) {
   // Hit the Vercel API (relative path works for same domain)
   const url = endpoint;
 
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${token}`
-    },
-    body: JSON.stringify(payload)
-  });
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 30000);
 
-  const data = await response.json();
+  let response;
+  try {
+    response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+    });
+  } catch (err) {
+    if (err.name === 'AbortError') {
+      throw new Error('Request timed out. Please try Quick or Standard mode.', { cause: err });
+    }
+    throw err;
+  } finally {
+    clearTimeout(timeoutId);
+  }
+
+  const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
     throw new Error(data.error || `Request failed with status ${response.status}`);
@@ -55,21 +69,38 @@ export async function generateBugFromNote(note, imageBase64 = null, imageMimeTyp
   }
 }
 
-export async function generateTestCases(featureDescription, imageBase64 = null, imageMimeType = null) {
+export async function generateTestCases(inputOrDesc, imageBase64 = null, imageMimeType = null) {
   try {
     const orgId = getCurrentOrgId();
+    const payload = typeof inputOrDesc === 'object' && inputOrDesc !== null
+      ? {
+          requirement: inputOrDesc.requirement || inputOrDesc.featureDescription || '',
+          featureDescription: inputOrDesc.featureDescription || inputOrDesc.requirement || '',
+          module: inputOrDesc.module || undefined,
+          businessRules: inputOrDesc.businessRules || undefined,
+          existingTestCases: inputOrDesc.existingTestCases || undefined,
+          coverageMode: inputOrDesc.coverageMode || 'standard',
+          maxCases: inputOrDesc.maxCases || undefined,
+          imageBase64: inputOrDesc.imageBase64 || null,
+          imageMimeType: inputOrDesc.imageMimeType || null,
+          organizationId: orgId,
+        }
+      : {
+          requirement: inputOrDesc || '',
+          featureDescription: inputOrDesc || '',
+          coverageMode: 'standard',
+          imageBase64,
+          imageMimeType,
+          organizationId: orgId,
+        };
+
     const useEmulator = import.meta.env.VITE_USE_FIREBASE_EMULATOR === 'true';
     if (useEmulator) {
       const fn = httpsCallable(functions, 'generateTestCases');
-      const result = await fn({ featureDescription, imageBase64, imageMimeType, organizationId: orgId });
+      const result = await fn(payload);
       return result.data;
     } else {
-      return await fetchFromApi('/api/generate-test-cases', {
-        featureDescription,
-        imageBase64,
-        imageMimeType,
-        organizationId: orgId
-      });
+      return await fetchFromApi('/api/generate-test-cases', payload);
     }
   } catch (error) {
     console.error("Error calling generateTestCases:", error);

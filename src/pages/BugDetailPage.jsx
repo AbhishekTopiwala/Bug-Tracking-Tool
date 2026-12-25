@@ -105,7 +105,7 @@ export default function BugDetailPage() {
 
   const handleStatusChange = async (newStatus) => {
     try {
-      await updateBug(id, { status: newStatus }, userProfile?.displayName || currentUser?.displayName);
+      await updateBug(id, { status: newStatus }, userProfile?.displayName || currentUser?.displayName, userProfile?.role);
       setBug((b) => ({ ...b, status: newStatus }));
       setEditingStatus(false);
       toast.success(`Status updated to ${newStatus}`);
@@ -978,7 +978,8 @@ export default function BugDetailPage() {
                   <span className={`badge ${statusClass[bug.status] || 'badge-open'}`} style={{ fontSize: '0.8rem', padding: '6px 14px' }}>
                     {bug.status}
                   </span>
-                  {((['Admin', 'org_admin', 'super_admin', 'Superadmin', 'Manager'].includes(userProfile?.role)) || bug.reportedBy === currentUser?.uid || bug.assigneeId === currentUser?.uid) && (
+                  {((['Admin', 'org_admin', 'super_admin', 'Superadmin', 'Manager', 'OrgOwner'].includes(userProfile?.role)) || bug.reportedBy === currentUser?.uid || bug.assigneeId === currentUser?.uid) &&
+                    getValidStatusTransitions(bug.status, userProfile?.role).length > 1 && (
                     <button className="btn btn-ghost btn-sm" onClick={() => setEditingStatus(true)}>
                       <Edit3 size={13} /> Change
                     </button>

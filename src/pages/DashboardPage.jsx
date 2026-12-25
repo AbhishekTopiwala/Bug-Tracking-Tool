@@ -25,6 +25,7 @@ const STATUS_COLOR = {
   Done:         { color: '#10b981', bg: 'rgba(16,185,129,0.1)' },
   Resolved:     { color: '#10b981', bg: 'rgba(16,185,129,0.1)' },
   Reopen:       { color: '#ef4444', bg: 'rgba(239,68,68,0.1)' },
+  Reopened:     { color: '#ef4444', bg: 'rgba(239,68,68,0.1)' },
   Reproduced:   { color: '#ec4899', bg: 'rgba(236,72,153,0.1)' },
 };
 

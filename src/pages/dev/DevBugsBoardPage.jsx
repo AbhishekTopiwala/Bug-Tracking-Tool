@@ -15,7 +15,7 @@ import { toast } from 'react-hot-toast';
 import { getValidStatusTransitions } from '../../utils/statusRules';
 import BugCard from '../../components/BugCard';
 
-const STATUS_COLUMNS = ['Open', 'In Progress', 'Done', 'Resolved', 'Reopen', 'Reproduced'];
+const STATUS_COLUMNS = ['Open', 'In Progress', 'Done', 'Resolved', 'Reopened', 'Reproduced'];
 const PRIORITY_FILTERS = ['All', 'Critical', 'High', 'Medium', 'Low'];
 const SWIMLANE_PRIORITIES = ['Critical', 'High', 'Medium', 'Low'];
 
@@ -242,7 +242,7 @@ export default function DevBugsBoardPage() {
     try {
       const updates = { status: newStatus };
       if (newPriority) updates.priority = newPriority;
-      await updateBug(draggableId, updates, userProfile?.displayName || currentUser?.displayName);
+      await updateBug(draggableId, updates, userProfile?.displayName || currentUser?.displayName, role);
       
       let toastMsg = `Moved to ${newStatus}`;
       if (newPriority && newPriority !== bugToMove.priority) {
@@ -292,7 +292,7 @@ export default function DevBugsBoardPage() {
 
     setAllBugs(prev => prev.map(b => b.id === bugId ? { ...b, status: newStatus } : b));
     try {
-      await updateBug(bugId, { status: newStatus }, userProfile?.displayName || currentUser?.displayName);
+      await updateBug(bugId, { status: newStatus }, userProfile?.displayName || currentUser?.displayName, role);
       toast.success(`Status updated to ${newStatus}`);
       
       if (bug.reportedBy && bug.reportedBy !== currentUser?.uid) {
@@ -364,7 +364,7 @@ export default function DevBugsBoardPage() {
           updates.assigneeName = userSelected ? userSelected.displayName : '';
         }
 
-        await updateBug(id, updates, userProfile?.displayName || currentUser?.displayName);
+        await updateBug(id, updates, userProfile?.displayName || currentUser?.displayName, userProfile?.role || 'Developer');
         
         if (type === 'status' && bug.reportedBy && bug.reportedBy !== currentUser?.uid) {
           await createNotification({
@@ -659,19 +659,30 @@ export default function DevBugsBoardPage() {
                           {bug.title}
                         </td>
                         <td style={{ padding: '10px 16px' }}>
-                          <select
-                            value={bug.status}
-                            onChange={(e) => handleUpdateStatusInline(bug.id, e.target.value)}
-                            style={{
-                              fontSize: '0.78rem', fontWeight: 600, padding: '4px 8px', borderRadius: 6,
-                              border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text-primary)',
-                              cursor: 'pointer'
-                            }}
-                          >
-                            {STATUS_COLUMNS.map(s => (
-                              <option key={s} value={s}>{s}</option>
-                            ))}
-                          </select>
+                          {(() => {
+                            const role = userProfile?.role || 'Developer';
+                            const canChange = userProfile?.role === 'Admin' || bug.reportedBy === currentUser?.uid || bug.assigneeId === currentUser?.uid;
+                            const validOptions = canChange ? getValidStatusTransitions(bug.status, role) : [bug.status];
+                            const canSelect = canChange && validOptions.length > 1;
+                            return (
+                              <select
+                                value={bug.status}
+                                disabled={!canSelect}
+                                onChange={(e) => handleUpdateStatusInline(bug.id, e.target.value)}
+                                title={!canSelect ? `Status "${bug.status}" cannot be changed by ${role}` : 'Change status'}
+                                style={{
+                                  fontSize: '0.78rem', fontWeight: 600, padding: '4px 8px', borderRadius: 6,
+                                  border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text-primary)',
+                                  cursor: canSelect ? 'pointer' : 'not-allowed',
+                                  opacity: canSelect ? 1 : 0.7
+                                }}
+                              >
+                                {validOptions.map(s => (
+                                  <option key={s} value={s}>{s}</option>
+                                ))}
+                              </select>
+                            );
+                          })()}
                         </td>
                         <td style={{ padding: '10px 16px' }}>
                           <select
@@ -754,7 +765,9 @@ export default function DevBugsBoardPage() {
                     {!isSwimlaneCollapsed && (
                       <div className="kanban-board" style={{ height: 'auto', maxHeight: 380, padding: 12, gap: 12 }}>
                         {STATUS_COLUMNS.map((status) => {
-                          const columnBugs = priorityBugs.filter(b => b.status === status);
+                          const columnBugs = priorityBugs.filter(b =>
+                            status === 'Reopened' ? (b.status === 'Reopened' || b.status === 'Reopen') : b.status === status
+                          );
                           const isColumnCollapsed = collapsedColumns[status];
 
                           // Collapsed
@@ -851,7 +864,9 @@ export default function DevBugsBoardPage() {
           <DragDropContext onDragEnd={handleDragEnd}>
             <div className="kanban-board">
               {STATUS_COLUMNS.map((status) => {
-                const columnBugs = filtered.filter(b => b.status === status);
+                const columnBugs = filtered.filter(b =>
+                  status === 'Reopened' ? (b.status === 'Reopened' || b.status === 'Reopen') : b.status === status
+                );
                 const isColumnCollapsed = collapsedColumns[status];
 
                 // Collapsed (40px narrow strip)

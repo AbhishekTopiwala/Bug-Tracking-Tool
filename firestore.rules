@@ -35,6 +35,27 @@ service cloud.firestore {
       return isSignedIn() && hasUserData() && isUserActive() && getUserData().role == 'OrgOwner' && getUserData().organizationId == orgId;
     }
 
+    function isDeveloper() {
+      return isSignedIn() && hasUserData() && isUserActive() && getUserData().role == 'Developer';
+    }
+
+    function isQA() {
+      return isSignedIn() && hasUserData() && isUserActive() && getUserData().role == 'QA';
+    }
+
+    function isValidBugStatusTransition(oldStatus, newStatus) {
+      return oldStatus == newStatus ||
+        isOrgAdmin() ||
+        (isDeveloper() && (
+          (oldStatus == 'Open' && newStatus == 'In Progress') ||
+          (oldStatus == 'In Progress' && newStatus == 'Done') ||
+          ((oldStatus == 'Reopened' || oldStatus == 'Reopen' || oldStatus == 'Reproduced') && newStatus == 'In Progress')
+        )) ||
+        (isQA() && oldStatus == 'Done' && (
+          newStatus == 'Resolved' || newStatus == 'Reopened' || newStatus == 'Reproduced'
+        ));
+    }
+
     match /organizations/{orgId} {
       allow read: if isSuperAdmin() || (isUserActive() && hasUserData() && getUserData().organizationId == orgId);
       allow create: if isSignedIn();
@@ -91,10 +112,13 @@ service cloud.firestore {
       allow read: if isSuperAdmin() || 
                   isSameOrg(resource.data.organizationId) || 
                   (resource.data.projectId != null && get(/databases/$(database)/documents/projects/$(resource.data.projectId)).data.isPublic == true);
-      allow create: if isSignedIn() && isSameOrg(request.resource.data.organizationId);
+      allow create: if isSignedIn() &&
+                    isSameOrg(request.resource.data.organizationId) &&
+                    request.resource.data.status == 'Open';
       allow update: if isSuperAdmin() || (
         isSameOrg(resource.data.organizationId) && 
-        isSameOrg(request.resource.data.organizationId)
+        isSameOrg(request.resource.data.organizationId) &&
+        isValidBugStatusTransition(resource.data.status, request.resource.data.status)
       );
       allow delete: if isSuperAdmin() || (
         isSameOrg(resource.data.organizationId) && 

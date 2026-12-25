@@ -1,5 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
-import { TestTube2, Wand2, ChevronDown, ChevronUp, Loader2, CheckCircle2, XCircle, AlertTriangle, Copy, CheckCheck, Download, FileSpreadsheet } from 'lucide-react';
+import {
+  TestTube2, Wand2, ChevronDown, ChevronUp, CheckCircle2,
+  XCircle, AlertTriangle, Copy, CheckCheck, Download, FileSpreadsheet,
+  Edit3, Save, Trash2, Info
+} from 'lucide-react';
 import Topbar from '../components/Topbar';
 import { generateTestCases } from '../services/geminiService';
 import toast from 'react-hot-toast';
@@ -17,18 +21,42 @@ const TypeColors = {
   edge: { color: 'var(--warning)', bg: 'rgba(245,158,11,0.08)', border: 'rgba(245,158,11,0.2)' },
 };
 
-function TestCaseCard({ tc, type }) {
+function TestCaseCard({ tc, type, onUpdate, onDelete }) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [draftTitle, setDraftTitle] = useState(tc.title || '');
+  const [draftSteps, setDraftSteps] = useState((tc.steps || []).join('\n'));
+  const [draftExpected, setDraftExpected] = useState(tc.expectedResult || tc.expected || '');
   const { color, bg, border } = TypeColors[type];
   const Icon = TypeIcon[type];
 
   const handleCopy = (e) => {
     e.stopPropagation();
-    const text = `${tc.id}: ${tc.title}\nSteps:\n${tc.steps?.map((s, i) => `${i + 1}. ${s}`).join('\n')}\nExpected: ${tc.expected}`;
+    const expectedText = tc.expectedResult || tc.expected || '';
+    const text = `${tc.id}: ${tc.title}\nSteps:\n${tc.steps?.map((s, i) => `${i + 1}. ${s}`).join('\n')}\nExpected: ${expectedText}`;
     navigator.clipboard.writeText(text);
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
+  };
+
+  const handleSaveEdit = (e) => {
+    e.stopPropagation();
+    const cleanTitle = draftTitle.trim();
+    const cleanSteps = draftSteps.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+    const cleanExpected = draftExpected.trim();
+    if (!cleanTitle || cleanSteps.length === 0 || !cleanExpected) {
+      toast.error('Title, at least one step, and expected result are required');
+      return;
+    }
+    onUpdate(tc.id, {
+      title: cleanTitle,
+      steps: cleanSteps,
+      expectedResult: cleanExpected,
+      expected: cleanExpected,
+    });
+    setEditing(false);
+    toast.success(`Updated ${tc.id}`);
   };
 
   return (
@@ -41,7 +69,33 @@ function TestCaseCard({ tc, type }) {
         <span className="test-case-id" style={{ color }}>{tc.id}</span>
         <Icon size={14} style={{ color }} />
         <span className="test-case-title" style={{ flex: 1 }}>{tc.title}</span>
-        <button onClick={handleCopy} className="btn btn-ghost btn-icon" style={{ padding: 4 }}>
+        {tc.priority && (
+          <span style={{ fontSize: '0.68rem', fontWeight: 700, padding: '2px 7px', borderRadius: 999, border: `1px solid ${border}`, color }}>
+            {tc.priority}
+          </span>
+        )}
+        {tc.basis === 'exploratory' && (
+          <span style={{ fontSize: '0.66rem', fontWeight: 600, padding: '2px 7px', borderRadius: 999, background: 'rgba(99,102,241,0.1)', color: 'var(--accent)' }}>
+            Exploratory
+          </span>
+        )}
+        <button
+          onClick={(e) => { e.stopPropagation(); setOpen(true); setEditing((v) => !v); }}
+          className="btn btn-ghost btn-icon"
+          title="Edit test case"
+          style={{ padding: 4 }}
+        >
+          <Edit3 size={13} />
+        </button>
+        <button
+          onClick={(e) => { e.stopPropagation(); onDelete(tc.id); }}
+          className="btn btn-ghost btn-icon"
+          title="Remove test case"
+          style={{ padding: 4, color: 'var(--danger)' }}
+        >
+          <Trash2 size={13} />
+        </button>
+        <button onClick={handleCopy} className="btn btn-ghost btn-icon" title="Copy test case" style={{ padding: 4 }}>
           {copied ? <CheckCheck size={13} style={{ color: 'var(--success)' }} /> : <Copy size={13} />}
         </button>
         {open ? <ChevronUp size={14} style={{ color: 'var(--text-muted)' }} /> : <ChevronDown size={14} style={{ color: 'var(--text-muted)' }} />}
@@ -49,28 +103,77 @@ function TestCaseCard({ tc, type }) {
 
       {open && (
         <div style={{ marginTop: 12, paddingTop: 12, borderTop: `1px solid ${border}` }} onClick={(e) => e.stopPropagation()}>
-          {tc.steps?.length > 0 && (
-            <div style={{ marginBottom: 12 }}>
-              <p style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 8 }}>
-                Steps
-              </p>
-              <div className="test-case-steps">
-                {tc.steps.map((s, i) => (
-                  <div key={i} className="test-case-step">
-                    <span className="step-num">{i + 1}.</span>
-                    <span>{s}</span>
-                  </div>
-                ))}
+          {editing ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <div>
+                <label className="form-label" style={{ fontSize: '0.72rem' }}>Title</label>
+                <input
+                  className="form-control"
+                  value={draftTitle}
+                  onChange={(e) => setDraftTitle(e.target.value)}
+                />
+              </div>
+              <div>
+                <label className="form-label" style={{ fontSize: '0.72rem' }}>Steps (one per line)</label>
+                <textarea
+                  className="form-control"
+                  rows={3}
+                  value={draftSteps}
+                  onChange={(e) => setDraftSteps(e.target.value)}
+                />
+              </div>
+              <div>
+                <label className="form-label" style={{ fontSize: '0.72rem' }}>Expected Result</label>
+                <textarea
+                  className="form-control"
+                  rows={2}
+                  value={draftExpected}
+                  onChange={(e) => setDraftExpected(e.target.value)}
+                />
+              </div>
+              <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+                <button type="button" className="btn btn-secondary btn-sm" onClick={() => setEditing(false)}>Cancel</button>
+                <button type="button" className="btn btn-primary btn-sm" onClick={handleSaveEdit}>
+                  <Save size={13} /> Save Changes
+                </button>
               </div>
             </div>
-          )}
-          {tc.expected && (
-            <div>
-              <p style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 4 }}>
-                Expected Result
-              </p>
-              <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>{tc.expected}</p>
-            </div>
+          ) : (
+            <>
+              {(tc.preconditions?.length > 0 || tc.testData) && (
+                <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', marginBottom: 10, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                  {tc.preconditions?.length > 0 && (
+                    <span><strong>Preconditions:</strong> {tc.preconditions.join('; ')}</span>
+                  )}
+                  {tc.testData && (
+                    <span><strong>Test Data:</strong> {tc.testData}</span>
+                  )}
+                </div>
+              )}
+              {tc.steps?.length > 0 && (
+                <div style={{ marginBottom: 12 }}>
+                  <p style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 8 }}>
+                    Steps
+                  </p>
+                  <div className="test-case-steps">
+                    {tc.steps.map((s, i) => (
+                      <div key={i} className="test-case-step">
+                        <span className="step-num">{i + 1}.</span>
+                        <span>{s}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {(tc.expectedResult || tc.expected) && (
+                <div>
+                  <p style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 4 }}>
+                    Expected Result
+                  </p>
+                  <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>{tc.expectedResult || tc.expected}</p>
+                </div>
+              )}
+            </>
           )}
         </div>
       )}
@@ -80,6 +183,9 @@ function TestCaseCard({ tc, type }) {
 
 export default function TestCasesPage() {
   const [feature, setFeature] = useState('');
+  const [moduleName, setModuleName] = useState('');
+  const [businessRules, setBusinessRules] = useState('');
+  const [coverageMode, setCoverageMode] = useState('standard');
   const [image, setImage] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
   const [dragging, setDragging] = useState(false);
@@ -89,6 +195,7 @@ export default function TestCasesPage() {
   const [showExportDropdown, setShowExportDropdown] = useState(false);
   const dropdownRef = useRef(null);
   const fileInputRef = useRef(null);
+  const inFlightRef = useRef(false);
   const { canUseAI, incrementAIUsage, aiUsed, aiQuota, isUnlimitedAI } = usePlanLimits();
 
   useEffect(() => {
@@ -187,34 +294,77 @@ export default function TestCasesPage() {
   ];
 
   const handleGenerate = async () => {
+    if (inFlightRef.current || loading) return;
     if (!feature.trim() && !image) {
       return toast.error('Please enter a description or upload an image first');
     }
     
     // Check AI quota limit
     if (!canUseAI()) return;
-    
+
+    const existingTestCases = result
+      ? [...(result.positive || []), ...(result.negative || []), ...(result.edge || [])].map((tc) => ({
+          id: tc.id,
+          title: tc.title,
+          type: tc.type,
+        }))
+      : [];
+
+    inFlightRef.current = true;
     setLoading(true);
     setResult(null);
     try {
-      const cases = await generateTestCases(
-        feature.trim(),
-        image ? image.base64 : null,
-        image ? image.mimeType : null
-      );
-      
-      // Track usage AFTER successful generation
-      await incrementAIUsage();
-      
+      const cases = await generateTestCases({
+        requirement: feature.trim(),
+        module: moduleName.trim() || undefined,
+        businessRules: businessRules.trim() || undefined,
+        existingTestCases,
+        coverageMode,
+        imageBase64: image ? image.base64 : null,
+        imageMimeType: image ? image.mimeType : null,
+      });
+
+      if (!cases?.cached) {
+        await incrementAIUsage();
+      }
+
       setResult(cases);
-      toast.success(`Generated ${(cases.positive?.length || 0) + (cases.negative?.length || 0) + (cases.edge?.length || 0)
-        } test cases! 🧪`);
+      const totalCount = (cases.positive?.length || 0) + (cases.negative?.length || 0) + (cases.edge?.length || 0);
+      if (cases.status === 'needs_clarification' && totalCount === 0) {
+        toast('More requirement details needed — check clarifications below.', { icon: 'ℹ️' });
+      } else {
+        toast.success(`Generated ${totalCount} test cases! 🧪`);
+      }
     } catch (err) {
       console.error(err);
-      toast.error('Test case generation failed. Check your Gemini API key.');
+      toast.error(err?.message || 'Test case generation failed. Please try again.');
     } finally {
+      inFlightRef.current = false;
       setLoading(false);
     }
+  };
+
+  const handleUpdateTestCase = (tcId, updates) => {
+    setResult((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        [activeTab]: (prev[activeTab] || []).map((item) =>
+          item.id === tcId ? { ...item, ...updates } : item
+        ),
+      };
+    });
+  };
+
+  const handleDeleteTestCase = (tcId) => {
+    setResult((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        [activeTab]: (prev[activeTab] || []).filter((item) => item.id !== tcId),
+      };
+    });
+    toast.success(`Removed ${tcId}`);
   };
 
   const tabs = result ? [
@@ -311,6 +461,44 @@ export default function TestCasesPage() {
                   }
                 }}
               />
+            </div>
+          </div>
+
+          {/* Optional Structured Context & Coverage Mode */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14, marginBottom: 16 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <label className="form-label" style={{ margin: 0, fontWeight: 600 }}>Module (Optional)</label>
+              <input
+                type="text"
+                className="form-control"
+                placeholder="e.g. Authentication, Checkout"
+                value={moduleName}
+                onChange={(e) => setModuleName(e.target.value)}
+              />
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <label className="form-label" style={{ margin: 0, fontWeight: 600 }}>Business Rules (Optional)</label>
+              <input
+                type="text"
+                className="form-control"
+                placeholder="e.g. Max 5MB upload, OTP expires in 5m"
+                value={businessRules}
+                onChange={(e) => setBusinessRules(e.target.value)}
+              />
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <label className="form-label" style={{ margin: 0, fontWeight: 600 }}>Coverage Mode</label>
+              <select
+                className="form-control form-select"
+                value={coverageMode}
+                onChange={(e) => setCoverageMode(e.target.value)}
+              >
+                <option value="quick">Quick (up to 8 cases)</option>
+                <option value="standard">Standard (up to 15 cases — Default)</option>
+                <option value="comprehensive">Comprehensive (up to 25 cases)</option>
+              </select>
             </div>
           </div>
 
@@ -491,6 +679,40 @@ export default function TestCasesPage() {
             </div>
 
             {/* Test Cases */}
+            {(result.clarifications?.length > 0 || result.coverageLimited) && (
+              <div style={{
+                marginBottom: 14,
+                padding: '12px 16px',
+                borderRadius: 10,
+                border: '1px solid rgba(91,108,255,0.22)',
+                background: 'rgba(91,108,255,0.06)',
+                fontSize: '0.82rem',
+                color: 'var(--text-secondary)',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 6,
+              }}>
+                {result.clarifications?.length > 0 && (
+                  <div>
+                    <strong style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--accent)' }}>
+                      <Info size={14} /> Clarifications Needed:
+                    </strong>
+                    <ul style={{ margin: '4px 0 0 18px', padding: 0 }}>
+                      {result.clarifications.map((c, idx) => <li key={idx}>{c}</li>)}
+                    </ul>
+                  </div>
+                )}
+                {result.coverageLimited && (
+                  <div>
+                    <strong>Coverage Capped ({result.coverageMode}):</strong>{' '}
+                    {result.remainingCoverage?.length > 0
+                      ? `Remaining areas: ${result.remainingCoverage.join(', ')}`
+                      : 'Switch to Comprehensive mode for additional scenarios.'}
+                  </div>
+                )}
+              </div>
+            )}
+
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               {activeCases.length === 0 ? (
                 <div className="empty-state" style={{ padding: 40 }}>
@@ -498,7 +720,13 @@ export default function TestCasesPage() {
                 </div>
               ) : (
                 activeCases.map((tc) => (
-                  <TestCaseCard key={tc.id} tc={tc} type={activeTab} />
+                  <TestCaseCard
+                    key={tc.id}
+                    tc={tc}
+                    type={activeTab}
+                    onUpdate={handleUpdateTestCase}
+                    onDelete={handleDeleteTestCase}
+                  />
                 ))
               )}
             </div>

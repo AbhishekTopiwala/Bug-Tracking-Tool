@@ -431,8 +431,9 @@ export default function BugFormPage() {
       let finalBugId = id;
 
       if (isEditing) {
-        await updateBug(id, bugData);
+        await updateBug(id, bugData, userProfile?.displayName || currentUser?.displayName, userProfile?.role);
       } else {
+        bugData.status = 'Open';
         bugData.reportedBy = currentUser.uid;
         bugData.reportedByName = currentUser.displayName || userProfile?.displayName;
         bugData.attachments = [];
